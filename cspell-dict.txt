@@ -136,3 +136,17 @@ longtext
 recordselected
 onrecordselected
 timevalue
+MULTIPICKLIST
+Ncss
+Rollup
+createddate
+greaterorequal
+greaterthan
+isnotnull
+isnull
+lessorequal
+lessthan
+notequals
+notin
+parentid
+startswith

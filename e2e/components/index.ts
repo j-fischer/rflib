@@ -1,5 +1,6 @@
 // Component objects for RFLIB's own LWCs. Each is rooted on a Locator so it can be
 // composed into whichever page object hosts it.
+export { AccessLogContainerComponent } from './access-log-container.component';
 export { BigObjectExplorerComponent } from './big-object-explorer.component';
 export { BigObjectRecordListComponent } from './big-object-record-list.component';
 export { BigObjectRecordViewerComponent } from './big-object-record-viewer.component';
