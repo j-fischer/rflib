@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Event_ID__c</fullName>
+    <description>Unique ID of the row: the view ID and the part number, for example 3f9a01bc-1. Keeps rows of the same user, record and time apart.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Unique ID of the row: the view ID and the part number, for example 3f9a01bc-1. Keeps rows of the same user, record and time apart.</inlineHelpText>
+    <label>Event ID</label>
+    <length>12</length>
+    <required>true</required>
+    <type>Text</type>
+</CustomField>

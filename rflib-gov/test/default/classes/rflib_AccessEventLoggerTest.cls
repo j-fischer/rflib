@@ -32,9 +32,9 @@ private class rflib_AccessEventLoggerTest {
 
     private static final Id CASE_ID = fakeId('500', 1);
 
-    private static rflib_GovMockApplicationEventLogger setupMockLogger() {
-        rflib_GovMockApplicationEventLogger mockLogger = new rflib_GovMockApplicationEventLogger();
-        rflib_AccessEventLogger.appEventLogger = mockLogger;
+    private static rflib_GovMockBigObjectExecutor setupMockLogger() {
+        rflib_GovMockBigObjectExecutor mockLogger = new rflib_GovMockBigObjectExecutor();
+        rflib_AccessEventLogger.bigObjectExecutor = mockLogger;
         return mockLogger;
     }
 
@@ -52,7 +52,7 @@ private class rflib_AccessEventLoggerTest {
 
     @IsTest
     private static void testLogAccessSinglePart() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
 
         Test.startTest();
         rflib_AccessEventLogger.logAccess(
@@ -68,11 +68,14 @@ private class rflib_AccessEventLoggerTest {
         );
         Test.stopTest();
 
-        Assert.areEqual(1, mockLogger.capturedEvents.size());
-        Assert.areEqual(rflib_AccessEventLogger.VIEW_EVENT_NAME, mockLogger.capturedEvents[0].eventName);
-        Assert.areEqual(String.valueOf(CASE_ID), mockLogger.capturedEvents[0].relatedRecordId);
+        Assert.areEqual(1, mockLogger.rows.size());
+        Assert.areEqual(rflib_AccessEventLogger.VIEW_EVENT_NAME, mockLogger.rows[0].Event_Name__c);
+        Assert.areEqual(String.valueOf(CASE_ID), mockLogger.rows[0].Related_Record_ID__c);
+        Assert.areEqual(UserInfo.getUserId(), mockLogger.rows[0].Created_By_ID__c);
+        Assert.isNotNull(mockLogger.rows[0].Occurred_On__c);
 
         Map<String, Object> payload = mockLogger.payload(0);
+        Assert.areEqual(payload.get('viewId') + '-1', mockLogger.rows[0].Event_ID__c);
         Assert.areEqual(1, payload.get('v'));
         Assert.areEqual('Case_Record_Page', payload.get('config'));
         Assert.areEqual('Case', payload.get('object'));
@@ -88,7 +91,7 @@ private class rflib_AccessEventLoggerTest {
 
     @IsTest
     private static void testLogAccessOmitsMissingConfigAndRecord() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
 
         rflib_AccessEventLogger.logAccess(
             rflib_AccessEventLogger.QUERY_EVENT_NAME,
@@ -98,14 +101,14 @@ private class rflib_AccessEventLoggerTest {
             new Map<String, List<Id>>{ 'Account' => fakeIds('001', 1) }
         );
 
-        Assert.areEqual(1, mockLogger.capturedEvents.size());
-        Assert.isNull(mockLogger.capturedEvents[0].relatedRecordId);
+        Assert.areEqual(1, mockLogger.rows.size());
+        Assert.areEqual(rflib_AccessEventLogger.NO_RECORD_ID, mockLogger.rows[0].Related_Record_ID__c);
         Assert.isFalse(mockLogger.payload(0).containsKey('config'));
     }
 
     @IsTest
     private static void testLogAccessSplitsLargePayload() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         rflib_AccessEventLogger.maxPayloadSize = 400;
 
         List<Id> childIds = fakeIds('500', 30);
@@ -119,15 +122,17 @@ private class rflib_AccessEventLoggerTest {
             new Map<String, List<Id>>{ 'Case.ParentId' => childIds, 'Contact.Case__c' => contactIds }
         );
 
-        Integer partCount = mockLogger.capturedEvents.size();
+        Integer partCount = mockLogger.rows.size();
         Assert.isTrue(partCount > 1, 'Expected the payload to be split, got ' + partCount + ' part(s)');
 
         String viewId = (String) mockLogger.payload(0).get('viewId');
         List<Object> loggedChildIds = new List<Object>();
         List<Object> loggedContactIds = new List<Object>();
         for (Integer i = 0; i < partCount; i++) {
-            Assert.isTrue(mockLogger.capturedEvents[i].additionalDetails.length() <= 400, 'Part ' + (i + 1) + ' is too large');
-            Assert.areEqual(String.valueOf(CASE_ID), mockLogger.capturedEvents[i].relatedRecordId);
+            Assert.isTrue(mockLogger.rows[i].Additional_Details__c.length() <= 400, 'Part ' + (i + 1) + ' is too large');
+            Assert.areEqual(String.valueOf(CASE_ID), mockLogger.rows[i].Related_Record_ID__c);
+            Assert.areEqual(viewId + '-' + (i + 1), mockLogger.rows[i].Event_ID__c, 'Each part has its own index key');
+            Assert.areEqual(mockLogger.rows[0].Occurred_On__c, mockLogger.rows[i].Occurred_On__c);
 
             Map<String, Object> payload = mockLogger.payload(i);
             Assert.areEqual(viewId, payload.get('viewId'));
@@ -148,7 +153,24 @@ private class rflib_AccessEventLoggerTest {
     }
 
     @IsTest
-    private static void testLogAccessUsesConfiguredApplicationEventLogger() {
-        Assert.isNotNull(rflib_AccessEventLogger.appEventLogger);
+    private static void testLogAccessDropsRowsWhenNoQueueableJobIsLeft() {
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
+        rflib_AccessEventLogger.queueableJobsLeft = 0;
+
+        rflib_AccessEventLogger.logAccess(
+            rflib_AccessEventLogger.VIEW_EVENT_NAME,
+            CASE_ID,
+            'Case_Record_Page',
+            'Case',
+            new Map<String, List<Id>>()
+        );
+
+        Assert.areEqual(0, mockLogger.rows.size());
+    }
+
+    @IsTest
+    private static void testDefaultsUseTheTransactionLimitsAndTheRflibExecutor() {
+        Assert.isTrue(rflib_AccessEventLogger.queueableJobsLeft > 0);
+        Assert.isTrue(rflib_AccessEventLogger.bigObjectExecutor instanceof rflib_DefaultBigObjectDatabaseExecutor);
     }
 }

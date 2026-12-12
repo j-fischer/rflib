@@ -33,9 +33,9 @@ private class rflib_AccessLogControllerTest {
     private static final Id ACCOUNT_ID = rflib_SOQL.IdGenerator.get(Account.SObjectType);
     private static final Id PARENT_ID = rflib_SOQL.IdGenerator.get(Account.SObjectType);
 
-    private static rflib_GovMockApplicationEventLogger setupMockLogger() {
-        rflib_GovMockApplicationEventLogger mockLogger = new rflib_GovMockApplicationEventLogger();
-        rflib_AccessEventLogger.appEventLogger = mockLogger;
+    private static rflib_GovMockBigObjectExecutor setupMockLogger() {
+        rflib_GovMockBigObjectExecutor mockLogger = new rflib_GovMockBigObjectExecutor();
+        rflib_AccessEventLogger.bigObjectExecutor = mockLogger;
         return mockLogger;
     }
 
@@ -71,7 +71,7 @@ private class rflib_AccessLogControllerTest {
 
     @IsTest
     private static void testLogViewWithRelatedRecords() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         page('Account', true, null);
         rflib_AccessLogController.relatedOverride = new List<rflib_Access_Log_Related__mdt>{
             entry('Parent_Account', 'Parent', 'Account', 'parentid', null),
@@ -97,9 +97,9 @@ private class rflib_AccessLogControllerTest {
         rflib_AccessLogController.logView('Account_Page', ACCOUNT_ID);
         Test.stopTest();
 
-        Assert.areEqual(1, mockLogger.capturedEvents.size());
-        Assert.areEqual(rflib_AccessEventLogger.VIEW_EVENT_NAME, mockLogger.capturedEvents[0].eventName);
-        Assert.areEqual(String.valueOf(ACCOUNT_ID), mockLogger.capturedEvents[0].relatedRecordId);
+        Assert.areEqual(1, mockLogger.rows.size());
+        Assert.areEqual(rflib_AccessEventLogger.VIEW_EVENT_NAME, mockLogger.rows[0].Event_Name__c);
+        Assert.areEqual(String.valueOf(ACCOUNT_ID), mockLogger.rows[0].Related_Record_ID__c);
 
         Map<String, Object> payload = mockLogger.payload(0);
         Assert.areEqual('Account_Page', payload.get('config'));
@@ -114,7 +114,7 @@ private class rflib_AccessLogControllerTest {
 
     @IsTest
     private static void testLogViewWithEmptyParentAndCustomEventName() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         page('account', true, 'custom-account-view');
         rflib_AccessLogController.relatedOverride = new List<rflib_Access_Log_Related__mdt>{
             entry('Parent_Account', 'Parent', 'Account', 'ParentId', null)
@@ -123,70 +123,70 @@ private class rflib_AccessLogControllerTest {
 
         rflib_AccessLogController.logView('Account_Page', ACCOUNT_ID);
 
-        Assert.areEqual(1, mockLogger.capturedEvents.size());
-        Assert.areEqual('custom-account-view', mockLogger.capturedEvents[0].eventName);
+        Assert.areEqual(1, mockLogger.rows.size());
+        Assert.areEqual('custom-account-view', mockLogger.rows[0].Event_Name__c);
         Assert.areEqual(0, ((List<Object>) mockLogger.related(0).get('Account.ParentId')).size());
     }
 
     @IsTest
     private static void testLogViewReadsRelatedEntriesFromCustomMetadata() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         page('Account', true, null);
         mockMainRecord(new Account(Id = ACCOUNT_ID));
 
         rflib_AccessLogController.logView('Account_Page_That_Does_Not_Exist_In_Metadata', ACCOUNT_ID);
 
-        Assert.areEqual(1, mockLogger.capturedEvents.size());
+        Assert.areEqual(1, mockLogger.rows.size());
         Assert.isTrue(mockLogger.related(0).isEmpty());
     }
 
     @IsTest
     private static void testNothingIsLoggedForInactiveConfig() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         page('Account', false, null);
         mockMainRecord(new Account(Id = ACCOUNT_ID));
 
         rflib_AccessLogController.logView('Account_Page', ACCOUNT_ID);
 
-        Assert.areEqual(0, mockLogger.capturedEvents.size());
+        Assert.areEqual(0, mockLogger.rows.size());
     }
 
     @IsTest
     private static void testNothingIsLoggedForAnotherObject() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         page('Case', true, null);
         mockMainRecord(new Account(Id = ACCOUNT_ID));
 
         rflib_AccessLogController.logView('Account_Page', ACCOUNT_ID);
 
-        Assert.areEqual(0, mockLogger.capturedEvents.size());
+        Assert.areEqual(0, mockLogger.rows.size());
     }
 
     @IsTest
     private static void testNothingIsLoggedForMissingConfig() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
 
         rflib_AccessLogController.logView('Config_That_Does_Not_Exist', ACCOUNT_ID);
         rflib_AccessLogController.logView(null, ACCOUNT_ID);
 
-        Assert.areEqual(0, mockLogger.capturedEvents.size());
+        Assert.areEqual(0, mockLogger.rows.size());
     }
 
     @IsTest
     private static void testNothingIsLoggedWhenTheRecordIsNotAccessible() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         page('Account', true, null);
         mockMainRecord(null);
 
         rflib_AccessLogController.logView('Account_Page', ACCOUNT_ID);
 
-        Assert.areEqual(0, mockLogger.capturedEvents.size());
+        Assert.areEqual(0, mockLogger.rows.size());
     }
 
     @IsTest
     private static void testErrorsNeverReachThePage() {
         page('Account', true, null);
-        rflib_AccessEventLogger.appEventLogger = new rflib_GovMockApplicationEventLogger(new DmlException('Simulated failure'));
+        rflib_AccessEventLogger.bigObjectExecutor = new rflib_GovMockBigObjectExecutor(new DmlException('Simulated failure'));
         mockMainRecord(new Account(Id = ACCOUNT_ID));
 
         Test.startTest();

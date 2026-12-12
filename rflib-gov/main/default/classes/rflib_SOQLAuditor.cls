@@ -29,7 +29,7 @@
 
 /**
  * @group Governance
- * @description Logs the records that `rflib_GovSOQL` queries returned as accessed, in an application event
+ * @description Logs the records that `rflib_GovSOQL` queries returned as accessed, in an access event
  *              named `rflib-access-query`. Auditing is off unless the `Governance_SOQL_Audit_Enabled`
  *              RFLIB Global Setting is set to `true`, so the wrapper behaves exactly like the plain builder
  *              by default. Auditing never fails a query: any error is logged and swallowed.

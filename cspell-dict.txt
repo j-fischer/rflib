@@ -150,3 +150,5 @@ notequals
 notin
 parentid
 startswith
+onpagesizechange
+permset

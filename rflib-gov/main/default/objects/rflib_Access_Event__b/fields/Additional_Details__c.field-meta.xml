@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Additional_Details__c</fullName>
+    <description>JSON with the access log page configuration, the object, the view ID, the part number and the IDs of the related records by list name.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>JSON with the access log page configuration, the object, the view ID, the part number and the IDs of the related records by list name.</inlineHelpText>
+    <label>Additional Details</label>
+    <length>32768</length>
+    <visibleLines>3</visibleLines>
+    <required>false</required>
+    <type>LongTextArea</type>
+</CustomField>

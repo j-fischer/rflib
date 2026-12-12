@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>rflib_BigObjectQueryController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description>Assign this permission set to the users who review access logs. It gives access to the RFLIB Access Log Explorer and read access to the rflib_Access_Event__b Big Object.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>rflib_Access_Event__b.Additional_Details__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RFLIB - View Access Logs</label>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>rflib_Access_Event__b</object>
+        <viewAllFields>false</viewAllFields>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <tabSettings>
+        <tab>rflib_Access_Log_Explorer</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+</PermissionSet>

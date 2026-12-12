@@ -1,0 +1,233 @@
+<!--
+ * Copyright (c) 2026 Johannes Fischer <fischer.jh@gmail.com>
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice,
+ *    this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in the
+ *    documentation and/or other materials provided with the distribution.
+ * 3. Neither the name "RFLIB", the name of the copyright holder, nor the names of its
+ *    contributors may be used to endorse or promote products derived from
+ *    this software without specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+-->
+<template>
+    <template lwc:if={isDescribing}>
+        <lightning-card>
+            <div class="slds-is-relative describe-spinner">
+                <lightning-spinner size="medium" alternative-text="Loading..."></lightning-spinner>
+            </div>
+        </lightning-card>
+    </template>
+
+    <template lwc:if={hasProblems}>
+        <lightning-card title="Access Log Explorer cannot read the access events" icon-name="utility:error">
+            <ul class="slds-m-horizontal_medium slds-m-bottom_medium slds-list_dotted config-problems">
+                <template for:each={problems} for:item="problem">
+                    <li key={problem.key} class="config-problem">{problem.message}</li>
+                </template>
+            </ul>
+        </lightning-card>
+    </template>
+
+    <template lwc:if={isReady}>
+        <div class="slds-page-header">
+            <div class="slds-page-header__row">
+                <div class="slds-page-header__col-title">
+                    <div class="slds-media">
+                        <div class="slds-media__figure">
+                            <lightning-icon icon-name="utility:preview" size="medium" alternative-text="">
+                            </lightning-icon>
+                        </div>
+                        <div class="slds-media__body">
+                            <h1 class="slds-page-header__title title">Access Log Explorer</h1>
+                            <p class="slds-page-header__name-meta summary">{summaryText}</p>
+                            <p lwc:if={hasDroppedFields} class="slds-text-color_error dropped-fields">
+                                Not shown, because you do not have read access: {droppedFieldsText}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="slds-grid slds-wrap slds-gutters_x-small slds-grid_vertical-align-end slds-m-top_small">
+                <div class="slds-col">
+                    <lightning-input
+                        type="datetime"
+                        label="From"
+                        name="startDate"
+                        class="start-date"
+                        value={startDate}
+                        onchange={handleStartDateChange}
+                    >
+                    </lightning-input>
+                </div>
+                <div class="slds-col">
+                    <lightning-input
+                        type="datetime"
+                        label="To"
+                        name="endDate"
+                        class="end-date"
+                        value={endDate}
+                        onchange={handleEndDateChange}
+                    >
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-grow-none">
+                    <lightning-button-group class="time-ranges">
+                        <template for:each={timeRanges} for:item="range">
+                            <lightning-button
+                                key={range.key}
+                                label={range.label}
+                                data-hours={range.hours}
+                                onclick={handleTimeRange}
+                                disabled={isLoading}
+                            >
+                            </lightning-button>
+                        </template>
+                    </lightning-button-group>
+                </div>
+                <div class="slds-col slds-grow-none">
+                    <lightning-button
+                        variant="brand"
+                        label="Load"
+                        class="load-button"
+                        onclick={handleLoad}
+                        disabled={isLoadDisabled}
+                    >
+                    </lightning-button>
+                </div>
+            </div>
+
+            <div class="slds-grid slds-wrap slds-gutters_x-small slds-grid_vertical-align-end slds-m-top_small">
+                <div class="slds-col">
+                    <lightning-record-picker
+                        label="Find a user by name"
+                        placeholder="Search Name..."
+                        object-api-name="User"
+                        class="user-picker"
+                        value={selectedUserId}
+                        filter={userPickerFilter}
+                        matching-info={userPickerMatchingInfo}
+                        onchange={handleUserPicked}
+                    >
+                    </lightning-record-picker>
+                </div>
+                <div class="slds-col">
+                    <lightning-combobox
+                        label="Users in this time range"
+                        class="user-options"
+                        value={selectedUserOption}
+                        options={userOptions}
+                        onchange={handleUserOptionChange}
+                    >
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col">
+                    <lightning-input
+                        type="search"
+                        label="Record ID"
+                        placeholder="Main or related record ID..."
+                        class="record-id-search"
+                        value={recordIdSearch}
+                        onchange={handleRecordIdChange}
+                    >
+                    </lightning-input>
+                    <p lwc:if={recordIdError} class="slds-text-color_error slds-text-body_small record-id-error">
+                        {recordIdError}
+                    </p>
+                </div>
+                <div class="slds-col slds-grow-none">
+                    <lightning-button
+                        label="Clear Filters"
+                        class="clear-filters"
+                        onclick={handleClearFilters}
+                        disabled={isClearDisabled}
+                    >
+                    </lightning-button>
+                </div>
+            </div>
+        </div>
+
+        <div lwc:if={isLoading} class="loading-overlay">
+            <div class="spinner-wrapper">
+                <lightning-spinner size="large" alternative-text="Loading access events..."></lightning-spinner>
+            </div>
+            <div class="loading-text">{progressText}</div>
+            <lightning-button
+                class="slds-m-top_medium cancel-button"
+                label="Cancel"
+                onclick={handleCancel}
+            ></lightning-button>
+        </div>
+
+        <div class="slds-grid slds-m-top_x-small">
+            <div class="slds-col slds-size_2-of-3 slds-p-right_x-small">
+                <lightning-card>
+                    <c-rflib-big-object-record-list
+                        records={records}
+                        fields={fieldInfos}
+                        display-fields={listDisplayFields}
+                        index-fields={indexFieldNames}
+                        current-page={page}
+                        page-size={effectivePageSize}
+                        selected-key={selectedKey}
+                        onrefreshed={handleRefreshed}
+                        onrecordselected={handleRecordSelected}
+                    >
+                    </c-rflib-big-object-record-list>
+                    <div class="slds-m-around_x-small">
+                        <c-rflib-paginator
+                            onprevious={handlePrevious}
+                            onnext={handleNext}
+                            onfirst={handleFirst}
+                            onlast={handleLast}
+                            ongotopage={handleGoToPage}
+                            onpagesizechange={handlePageSizeChanged}
+                            current-page={page}
+                            total-records={numDisplayedRecords}
+                            page-size={effectivePageSize}
+                            should-display-page-selection="true"
+                        >
+                        </c-rflib-paginator>
+                    </div>
+                </lightning-card>
+            </div>
+            <div class="slds-col slds-size_1-of-3">
+                <template lwc:if={isRecordSelected}>
+                    <c-rflib-big-object-record-viewer
+                        record={selectedRecord}
+                        fields={detailFieldInfos}
+                        title={selectedRecordTitle}
+                        oncloseviewer={handleCloseViewer}
+                    ></c-rflib-big-object-record-viewer>
+                </template>
+                <template lwc:else>
+                    <lightning-card>
+                        <div class="slds-text-align_center slds-p-around_large">
+                            <h3 class="slds-text-heading_medium slds-m-bottom_x-small">No Access Event Selected</h3>
+                            <p class="slds-text-body_regular slds-text-color_weak">
+                                Select an access event to see all related record IDs
+                            </p>
+                        </div>
+                    </lightning-card>
+                </template>
+            </div>
+        </div>
+    </template>
+</template>

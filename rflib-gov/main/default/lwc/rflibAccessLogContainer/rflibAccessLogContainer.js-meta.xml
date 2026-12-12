@@ -3,7 +3,7 @@
     <apiVersion>65.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>RFLIB Access Log Container</masterLabel>
-    <description>Logs who viewed the record, and which related records the page showed, as an RFLIB application event. Configure it with an RFLIB Access Log Page custom metadata record. The component shows nothing on the page.</description>
+    <description>Logs who viewed the record, and which related records the page showed, as an RFLIB access event (rflib_Access_Event__b). Configure it with an RFLIB Access Log Page custom metadata record. The component shows nothing on the page.</description>
     <targets>
         <target>lightning__RecordPage</target>
     </targets>

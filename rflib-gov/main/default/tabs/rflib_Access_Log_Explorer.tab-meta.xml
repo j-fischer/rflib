@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>RFLIB Access Log Explorer for searching who viewed which records.</description>
+    <flexiPage>rflib_Access_Log_Explorer</flexiPage>
+    <label>Access Log Explorer</label>
+    <motif>Custom13: Box</motif>
+</CustomTab>

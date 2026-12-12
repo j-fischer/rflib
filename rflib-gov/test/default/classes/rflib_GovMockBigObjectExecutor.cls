@@ -28,36 +28,30 @@
  */
 @IsTest
 @SuppressWarnings('PMD.ClassNamingConventions')
-public class rflib_GovMockApplicationEventLogger implements rflib_ApplicationEventLogger {
+public class rflib_GovMockBigObjectExecutor implements rflib_BigObjectDatabaseExecutor {
 
-    public List<rflib_ApplicationEventDetails> capturedEvents { get; private set; }
+    public List<rflib_Access_Event__b> rows { get; private set; }
 
     private final Exception exceptionToThrow;
 
-    public rflib_GovMockApplicationEventLogger() {
+    public rflib_GovMockBigObjectExecutor() {
         this(null);
     }
 
-    public rflib_GovMockApplicationEventLogger(Exception exceptionToThrow) {
+    public rflib_GovMockBigObjectExecutor(Exception exceptionToThrow) {
         this.exceptionToThrow = exceptionToThrow;
-        this.capturedEvents = new List<rflib_ApplicationEventDetails>();
+        this.rows = new List<rflib_Access_Event__b>();
     }
 
-    public void logApplicationEvent(String eventName, String relatedRecordId, String additionalDetails) {
-        logApplicationEvents(new List<rflib_ApplicationEventDetails>{
-            new rflib_ApplicationEventDetails(eventName, relatedRecordId, additionalDetails)
-        });
-    }
-
-    public void logApplicationEvents(List<rflib_ApplicationEventDetails> applicationEvents) {
+    public void insertImmediate(List<SObject> records) {
         if (exceptionToThrow != null) {
             throw exceptionToThrow;
         }
-        capturedEvents.addAll(applicationEvents);
+        rows.addAll((List<rflib_Access_Event__b>) records);
     }
 
     public Map<String, Object> payload(Integer index) {
-        return (Map<String, Object>) JSON.deserializeUntyped(capturedEvents[index].additionalDetails);
+        return (Map<String, Object>) JSON.deserializeUntyped(rows[index].Additional_Details__c);
     }
 
     public Map<String, Object> related(Integer index) {

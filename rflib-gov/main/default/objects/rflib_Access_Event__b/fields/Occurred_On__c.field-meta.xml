@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Occurred_On__c</fullName>
+    <description>When the record page was viewed or the audited query ran.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>When the record page was viewed or the audited query ran.</inlineHelpText>
+    <label>Occurred On</label>
+    <required>true</required>
+    <type>DateTime</type>
+</CustomField>

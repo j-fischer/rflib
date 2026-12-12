@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Access audit log of the RFLIB-GOV extension, written directly when a configured record page is viewed or an audited query runs. Follows the format of the RFLIB application events: one row per view or query, related to the main record, with the IDs of the related records the page showed as JSON in Additional_Details__c.</description>
+    <label>Access Event</label>
+    <pluralLabel>Access Events</pluralLabel>
+</CustomObject>

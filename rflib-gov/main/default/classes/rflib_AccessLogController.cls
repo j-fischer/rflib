@@ -29,7 +29,7 @@
 
 /**
  * @group Governance
- * @description Controller of the `rflibAccessLogContainer` component. Logs one application event per record
+ * @description Controller of the `rflibAccessLogContainer` component. Writes one access event per record
  *              view that holds the viewed record and the IDs of the related records the page showed, as
  *              configured in `rflib_Access_Log_Page__mdt` and `rflib_Access_Log_Related__mdt`.
  *

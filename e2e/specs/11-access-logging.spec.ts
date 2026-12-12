@@ -1,14 +1,12 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
-import { createOpsCenterSession } from '../fixtures';
 import { pollUntil } from '../helpers/polling';
-import { runApex, sf, soql, STORAGE_STATE_PATH } from '../helpers/sf';
-import { ApplicationEventsPage } from '../pages/application-events.page';
+import { orgInfo, runApex, sf, soql, STORAGE_STATE_PATH } from '../helpers/sf';
+import { AccessLogExplorerPage } from '../pages/access-log-explorer.page';
 import { RecordPage } from '../pages/record.page';
-import { TABS } from '../pages/ops-center-app.page';
 
-// RFLIB-GOV access logging, end to end: the record page component logs a view, the platform event
-// becomes an rflib_Application_Event__c record with the configured related record IDs, and the
-// governed SOQL builder logs query results when its Global Setting is on.
+// RFLIB-GOV access logging, end to end: the record page component logs a view as an rflib_Access_Event__b
+// row with the configured related record IDs, the governed SOQL builder logs query results when its Global
+// Setting is on, and the Access Log Explorer finds a view by user and by a related record ID.
 //
 // beforeAll deploys e2e/fixtures/rflib-gov (an access log config, an Account record page with the
 // container set as the org default, and the audit switch) and seeds the records the page shows.
@@ -28,8 +26,9 @@ interface AccessPayload {
 }
 
 interface AccessEvent {
-    Id: string;
+    Event_ID__c: string;
     Related_Record_ID__c: string;
+    Created_By_ID__c: string;
     payload: AccessPayload;
 }
 
@@ -47,23 +46,29 @@ function soqlDateTime(date: Date): string {
     return date.toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
+// A Big Object can only be filtered on its index fields from the first one, so the query takes the time range
+// (Occurred_On__c leads the index) and the event name and record are matched here.
 function accessEvents(eventName: string, relatedRecordId?: string): AccessEvent[] {
-    const relatedFilter = relatedRecordId ? ` AND Related_Record_ID__c = '${relatedRecordId}'` : '';
     return soql(
-        `SELECT Id, Related_Record_ID__c, Additional_Details__c FROM rflib_Application_Event__c ` +
-            `WHERE Event_Name__c = '${eventName}' AND CreatedDate >= ${startedAt}${relatedFilter} ORDER BY CreatedDate`
-    ).map((record) => ({
-        Id: record.Id,
-        Related_Record_ID__c: record.Related_Record_ID__c,
-        payload: JSON.parse(record.Additional_Details__c) as AccessPayload
-    }));
+        'SELECT Occurred_On__c, Event_Name__c, Related_Record_ID__c, Created_By_ID__c, Event_ID__c, ' +
+            `Additional_Details__c FROM rflib_Access_Event__b WHERE Occurred_On__c >= ${startedAt}`
+    )
+        .filter((record) => record.Event_Name__c === eventName)
+        .filter((record) => !relatedRecordId || record.Related_Record_ID__c === relatedRecordId)
+        .sort((a, b) => Date.parse(a.Occurred_On__c) - Date.parse(b.Occurred_On__c))
+        .map((record) => ({
+            Event_ID__c: record.Event_ID__c,
+            Related_Record_ID__c: record.Related_Record_ID__c,
+            Created_By_ID__c: record.Created_By_ID__c,
+            payload: JSON.parse(record.Additional_Details__c) as AccessPayload
+        }));
 }
 
 async function waitForAccessEvents(eventName: string, count: number, relatedRecordId?: string): Promise<AccessEvent[]> {
     return pollUntil(
         async () => accessEvents(eventName, relatedRecordId),
         (events) => events.length >= count,
-        { timeoutMs: EVENT_TIMEOUT_MS, intervalMs: 10_000, description: `${count} ${eventName} application event(s)` }
+        { timeoutMs: EVENT_TIMEOUT_MS, intervalMs: 10_000, description: `${count} ${eventName} access event(s)` }
     );
 }
 
@@ -72,10 +77,12 @@ test.beforeAll(async ({ browser }) => {
     startedAt = soqlDateTime(new Date(Date.now() - 60_000));
 
     sf(['project', 'deploy', 'start', '--source-dir', 'e2e/fixtures/rflib-gov', '--wait', '20']);
-    try {
-        sf(['org', 'assign', 'permset', '--name', 'rflib_Enable_Access_Logging']);
-    } catch {
-        // Already assigned from an earlier run.
+    for (const permissionSet of ['rflib_Enable_Access_Logging', 'rflib_View_Access_Logs']) {
+        try {
+            sf(['org', 'assign', 'permset', '--name', permissionSet]);
+        } catch {
+            // Already assigned from an earlier run.
+        }
     }
     runApex('scripts/apex/gov/SeedAccessLogData.apex');
 
@@ -112,6 +119,7 @@ test('viewing a configured record page logs the record and the related records i
     expect(event.payload.config).toBe('E2E_Account');
     expect(event.payload.object).toBe('Account');
     expect(event.payload.viewId).toMatch(/^[0-9a-f]{8}$/);
+    expect(event.Event_ID__c).toBe(`${event.payload.viewId}-1`);
     expect([event.payload.part, event.payload.of]).toEqual([1, 1]);
     expect(event.payload.related['Account.ParentId']).toEqual([parentId]);
 
@@ -134,16 +142,34 @@ test('reloading the page logs a second view with its own view ID', async () => {
     expect(viewIds.size).toBe(events.length);
 });
 
-test('the access view is listed in the Ops Center application events', async ({ browser }) => {
-    const session = await createOpsCenterSession(browser, TABS.applicationEvents);
-    try {
-        const events = new ApplicationEventsPage(session.page);
-        await events.gotoAllListView();
-        await events.searchList(VIEW_EVENT);
-        await expect(events.rowWithText(VIEW_EVENT).first()).toBeVisible({ timeout: 60_000 });
-    } finally {
-        await session.context.close();
-    }
+test('the Access Log Explorer finds the view by a related record ID and by user', async () => {
+    test.setTimeout(240_000);
+    const visibleContactId = contactIds['E2E Visible One'];
+
+    const explorerPage = new AccessLogExplorerPage(page);
+    await explorerPage.goto();
+    const explorer = explorerPage.explorer;
+    await explorer.loadTimeRange('Last hour');
+
+    // A related record: the view is listed, and the list names where the ID appeared.
+    await explorer.searchRecordId(visibleContactId);
+    await expect(explorer.summary).toHaveText(/^Showing [1-9]\d* of \d+ access events$/);
+    await expect(explorer.recordList.rows.first()).toContainText(accountId);
+    await expect(explorer.recordList.rows.first()).toContainText('Contact.AccountId');
+
+    // A contact the related list filters out was never shown, so no view matches it.
+    await explorer.searchRecordId(contactIds['E2E Hidden']);
+    await expect(explorer.summary).toHaveText(/^Showing 0 of \d+ access events$/);
+
+    // The user filter lists the names of the users in the time range, resolved from their IDs.
+    await explorer.clearFiltersButton.click();
+    await explorer.userOptions.select(new RegExp(`^${orgInfo().adminName} \\(\\d+\\)$`));
+    await explorer.searchRecordId(visibleContactId);
+    await expect(explorer.summary).toHaveText(/^Showing [1-9]\d* of \d+ access events$/);
+
+    // The detail pane shows the related record IDs of the selected view.
+    await explorer.recordList.rows.first().click();
+    await expect(explorer.viewer.longText('Additional_Details__c')).toContainText(visibleContactId);
 });
 
 test('governed SOQL queries log the returned records when the audit switch is on', async () => {
@@ -154,7 +180,7 @@ test('governed SOQL queries log the returned records when the audit switch is on
     const events = await pollUntil(
         async () => accessEvents(QUERY_EVENT).filter((e) => e.payload.object === 'Contact'),
         (found) => found.length >= 1,
-        { timeoutMs: EVENT_TIMEOUT_MS, intervalMs: 10_000, description: `${QUERY_EVENT} application event for Contact` }
+        { timeoutMs: EVENT_TIMEOUT_MS, intervalMs: 10_000, description: `${QUERY_EVENT} access event for Contact` }
     );
 
     const loggedIds = events.flatMap((e) => e.payload.related.Contact ?? []);

@@ -1,9 +1,23 @@
 # RFLIB-GOV: access logging extension
 
 Extension package for RFLIB that records who looked at which records. It depends on RFLIB and does not change it.
-Every access is stored as an RFLIB Application Event; the event's related record is the main record, and the
-IDs of the other records are JSON in the additional details. A payload that is too large is split into parts
-that share the same `viewId`.
+Every access is written directly to its own Big Object, `rflib_Access_Event__b`, in the format of the RFLIB
+application events: one row per view or query, the row's related record is the main record, and the IDs of the
+other records are JSON in the additional details. A payload that is too large is split into rows that share the
+same `viewId`; `Event_ID__c` (view ID and part number) keeps them apart in the index.
+
+| Field                   | Content                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
+| `Occurred_On__c`        | When the page was viewed or the query ran. First field of the index.                         |
+| `Event_Name__c`         | `rflib-access-view`, the page's own event name, or `rflib-access-query`.                     |
+| `Related_Record_ID__c`  | The main record, or `NO_RECORD_ID` for an audited query.                                     |
+| `Created_By_ID__c`      | The user.                                                                                    |
+| `Event_ID__c`           | View ID and part number, for example `3f9a01bc-1`.                                           |
+| `Additional_Details__c` | JSON: `{"v":1,"config":"...","object":"...","viewId":"...","related":{...},"part":1,"of":1}` |
+
+Rows are written asynchronously through RFLIB's Big Object executor, because a Big Object insert cannot share a
+transaction with other DML. When a transaction has no queueable job left, the access is logged as an RFLIB error
+and dropped.
 
 ## Record page access logging
 
@@ -34,6 +48,21 @@ that share the same `viewId`.
 
 Queries run in user mode with sharing, so only records the user can see are logged. Invalid entries are logged
 as RFLIB errors and skipped; logging never breaks the page.
+
+## Access Log Explorer
+
+The `Access Log Explorer` tab (FlexiPage `rflib_Access_Log_Explorer`, component `RFLIB Access Log Explorer`)
+answers "who saw this record". Assign the `RFLIB - View Access Logs` permission set to the reviewers.
+
+1. Pick a time range (last hour, last 24 hours, last 7 days, or from and to). The page loads every access event
+   of the range in chunks through RFLIB's Big Object query service, in user mode.
+2. Narrow by user: find a user by name, or pick one from the users in the time range, whose names are resolved
+   from their IDs.
+3. Search by record ID: a 15 or 18 character ID matches the main record and every related list, and the
+   `Matched In` column names where it appeared.
+
+The search runs in the browser, because a Big Object cannot filter on the JSON details. The component setting
+`Maximum Records` (default 50,000) caps one load; pick a shorter range for busier periods.
 
 ## SOQL audit logging
 

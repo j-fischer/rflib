@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Event_Name__c</fullName>
+    <description>rflib-access-view for a record page view (or the event name configured for the page), rflib-access-query for an audited query.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>rflib-access-view for a record page view (or the event name configured for the page), rflib-access-query for an audited query.</inlineHelpText>
+    <label>Event Name</label>
+    <length>50</length>
+    <required>true</required>
+    <type>Text</type>
+</CustomField>

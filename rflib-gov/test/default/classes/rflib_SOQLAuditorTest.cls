@@ -30,9 +30,9 @@
 @SuppressWarnings('PMD.ClassNamingConventions')
 private class rflib_SOQLAuditorTest {
 
-    private static rflib_GovMockApplicationEventLogger setupMockLogger() {
-        rflib_GovMockApplicationEventLogger mockLogger = new rflib_GovMockApplicationEventLogger();
-        rflib_AccessEventLogger.appEventLogger = mockLogger;
+    private static rflib_GovMockBigObjectExecutor setupMockLogger() {
+        rflib_GovMockBigObjectExecutor mockLogger = new rflib_GovMockBigObjectExecutor();
+        rflib_AccessEventLogger.bigObjectExecutor = mockLogger;
         return mockLogger;
     }
 
@@ -72,18 +72,18 @@ private class rflib_SOQLAuditorTest {
 
     @IsTest
     private static void testAuditDoesNothingWhenSwitchedOff() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         setSwitch('false');
 
         rflib_SOQLAuditor.audit('Account', new List<SObject>{ new Account(Id = fakeId('001', 1)) });
         rflib_SOQLAuditor.audit('Account', new Set<Id>{ fakeId('001', 1) });
 
-        Assert.areEqual(0, mockLogger.capturedEvents.size());
+        Assert.areEqual(0, mockLogger.rows.size());
     }
 
     @IsTest
     private static void testAuditRecords() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         setSwitch('true');
 
         rflib_SOQLAuditor.audit('Account', new List<SObject>{
@@ -94,9 +94,9 @@ private class rflib_SOQLAuditorTest {
             new Account(Id = fakeId('001', 1))
         });
 
-        Assert.areEqual(1, mockLogger.capturedEvents.size());
-        Assert.areEqual(rflib_AccessEventLogger.QUERY_EVENT_NAME, mockLogger.capturedEvents[0].eventName);
-        Assert.isNull(mockLogger.capturedEvents[0].relatedRecordId);
+        Assert.areEqual(1, mockLogger.rows.size());
+        Assert.areEqual(rflib_AccessEventLogger.QUERY_EVENT_NAME, mockLogger.rows[0].Event_Name__c);
+        Assert.areEqual(rflib_AccessEventLogger.NO_RECORD_ID, mockLogger.rows[0].Related_Record_ID__c);
         Assert.areEqual('Account', mockLogger.payload(0).get('object'));
 
         List<Object> loggedIds = (List<Object>) mockLogger.related(0).get('Account');
@@ -105,18 +105,18 @@ private class rflib_SOQLAuditorTest {
 
     @IsTest
     private static void testAuditIds() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         setSwitch('true');
 
         rflib_SOQLAuditor.audit('Account', new Set<Id>{ fakeId('001', 1), null });
 
-        Assert.areEqual(1, mockLogger.capturedEvents.size());
+        Assert.areEqual(1, mockLogger.rows.size());
         Assert.areEqual(1, ((List<Object>) mockLogger.related(0).get('Account')).size());
     }
 
     @IsTest
     private static void testAuditSkipsEmptyResults() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         setSwitch('true');
 
         rflib_SOQLAuditor.audit('Account', (List<SObject>) null);
@@ -126,12 +126,12 @@ private class rflib_SOQLAuditorTest {
         rflib_SOQLAuditor.audit('Account', new Set<Id>());
         rflib_SOQLAuditor.audit('Account', new Set<Id>{ null });
 
-        Assert.areEqual(0, mockLogger.capturedEvents.size());
+        Assert.areEqual(0, mockLogger.rows.size());
     }
 
     @IsTest
     private static void testAuditNeverThrows() {
-        rflib_AccessEventLogger.appEventLogger = new rflib_GovMockApplicationEventLogger(new DmlException('Simulated failure'));
+        rflib_AccessEventLogger.bigObjectExecutor = new rflib_GovMockBigObjectExecutor(new DmlException('Simulated failure'));
         setSwitch('true');
 
         Test.startTest();

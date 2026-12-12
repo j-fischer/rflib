@@ -29,11 +29,15 @@
 
 /**
  * @group Governance
- * @description Logs record access as RFLIB application events. The main record, if any, is the event's
- *              related record; the IDs of the other records are stored as JSON in the additional details.
- *              A payload that does not fit into the additional details field is split into parts that
- *              share the same `viewId`, because the application event service would otherwise cut off
- *              the start of the JSON.
+ * @description Writes record access to the `rflib_Access_Event__b` big object. The format follows the RFLIB
+ *              application events: the main record, if any, is the row's related record, and the IDs of the
+ *              other records are stored as JSON in the additional details. A payload that does not fit into
+ *              the additional details field is split into rows that share the same `viewId`; `Event_ID__c`
+ *              (view ID and part number) keeps those rows apart in the index.
+ *
+ *              Rows are written asynchronously through RFLIB's big object executor, because big object inserts
+ *              cannot share a transaction with other DML. When the transaction has no queueable job left, the
+ *              access is logged as an RFLIB error and dropped, so the caller never fails.
  *
  *              Payload: `{"v":1,"config":"...","object":"Case","viewId":"...","related":{"<list>":["<id>",...]},"part":1,"of":1}`
  */
@@ -45,25 +49,38 @@ public inherited sharing class rflib_AccessEventLogger {
 
     public static final Integer PAYLOAD_VERSION = 1;
 
-    // Stays below rflib_DefaultApplicationEventService.MAX_ADDITIONAL_DETAIL_SIZE, which truncates values
-    // of that size or larger.
+    /** Related record ID of audited queries, which have no main record. Same value as RFLIB application events. */
+    public static final String NO_RECORD_ID = 'NO_RECORD_ID';
+
+    private static final rflib_Logger LOGGER = rflib_LoggerUtil.getFactory().createLogger('rflib_AccessEventLogger');
+
+    // Stays below the 32,768 character limit of rflib_Access_Event__b.Additional_Details__c.
     @TestVisible
     private static Integer maxPayloadSize = 32000;
 
     @TestVisible
-    private static rflib_ApplicationEventLogger appEventLogger {
+    private static rflib_BigObjectDatabaseExecutor bigObjectExecutor {
         get {
-            if (appEventLogger == null) {
-                appEventLogger = rflib_LoggerUtil.getApplicationEventLogger();
+            if (bigObjectExecutor == null) {
+                bigObjectExecutor = new rflib_DefaultBigObjectDatabaseExecutor();
             }
-            return appEventLogger;
+            return bigObjectExecutor;
+        }
+        set;
+    }
+
+    // Allows a test to simulate a transaction that has used up its queueable jobs.
+    @TestVisible
+    private static Integer queueableJobsLeft {
+        get {
+            return queueableJobsLeft ?? Limits.getLimitQueueableJobs() - Limits.getQueueableJobs();
         }
         set;
     }
 
     /**
-     * @description Log one access, split into as many application events as the payload size requires.
-     * @param  eventName    Name of the application event.
+     * @description Log one access, split into as many rows as the payload size requires.
+     * @param  eventName    `rflib-access-view`, the event name configured for the page, or `rflib-access-query`.
      * @param  mainRecordId The record the access is about, or null when there is none.
      * @param  configName   The access log page configuration, or null when the access was not a page view.
      * @param  objectName   API name of the object of the main record or of the query.
@@ -76,17 +93,36 @@ public inherited sharing class rflib_AccessEventLogger {
         String objectName,
         Map<String, List<Id>> related
     ) {
+        if (queueableJobsLeft <= 0) {
+            LOGGER.error(
+                'No queueable job left in this transaction, access to {0} ({1}) was not written',
+                new List<Object>{ mainRecordId != null ? String.valueOf(mainRecordId) : objectName, eventName }
+            );
+            return;
+        }
+
         String viewId = EncodingUtil.convertToHex(Crypto.generateAesKey(128)).left(8);
+        Datetime occurredOn = Datetime.now();
+        String relatedRecordId = mainRecordId != null ? String.valueOf(mainRecordId) : NO_RECORD_ID;
 
         List<Map<String, List<Id>>> parts = split(configName, objectName, viewId, related);
 
-        List<rflib_ApplicationEventDetails> events = new List<rflib_ApplicationEventDetails>();
+        List<rflib_Access_Event__b> rows = new List<rflib_Access_Event__b>();
         for (Integer i = 0; i < parts.size(); i++) {
             String payload = JSON.serialize(createPayload(configName, objectName, viewId, parts[i], i + 1, parts.size()), true);
-            events.add(new rflib_ApplicationEventDetails(eventName, mainRecordId, payload));
+            rows.add(
+                new rflib_Access_Event__b(
+                    Occurred_On__c = occurredOn,
+                    Event_Name__c = eventName,
+                    Related_Record_ID__c = relatedRecordId,
+                    Created_By_ID__c = UserInfo.getUserId(),
+                    Event_ID__c = viewId + '-' + (i + 1),
+                    Additional_Details__c = payload
+                )
+            );
         }
 
-        appEventLogger.logApplicationEvents(events);
+        bigObjectExecutor.insertImmediate(rows);
     }
 
     private static List<Map<String, List<Id>>> split(

@@ -34,9 +34,9 @@
 @SuppressWarnings('PMD.ClassNamingConventions')
 private class rflib_GovSOQLTest {
 
-    private static rflib_GovMockApplicationEventLogger setupMockLogger() {
-        rflib_GovMockApplicationEventLogger mockLogger = new rflib_GovMockApplicationEventLogger();
-        rflib_AccessEventLogger.appEventLogger = mockLogger;
+    private static rflib_GovMockBigObjectExecutor setupMockLogger() {
+        rflib_GovMockBigObjectExecutor mockLogger = new rflib_GovMockBigObjectExecutor();
+        rflib_AccessEventLogger.bigObjectExecutor = mockLogger;
         return mockLogger;
     }
 
@@ -132,7 +132,7 @@ private class rflib_GovSOQLTest {
 
     @IsTest
     private static void testDoesNotLogWhenSwitchedOff() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         setSwitch(false);
         List<Account> accounts = insertAccounts();
 
@@ -141,12 +141,12 @@ private class rflib_GovSOQLTest {
         rflib_GovSOQL.of(Account.SObjectType).toIds();
         rflib_GovSOQL.of(Account.SObjectType).toMap();
 
-        Assert.areEqual(0, mockLogger.capturedEvents.size());
+        Assert.areEqual(0, mockLogger.rows.size());
     }
 
     @IsTest
     private static void testLogsReturnedRecordsWhenSwitchedOn() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         setSwitch(true);
         List<Account> accounts = insertAccounts();
 
@@ -162,19 +162,19 @@ private class rflib_GovSOQLTest {
         rflib_GovSOQL.of(Account.SObjectType).with(Account.OwnerId).toAggregatedIdMapBy(Account.OwnerId);
         Test.stopTest();
 
-        Assert.areEqual(9, mockLogger.capturedEvents.size());
+        Assert.areEqual(9, mockLogger.rows.size());
         Assert.areEqual(3, ((List<Object>) mockLogger.related(0).get('Account')).size(), 'toList');
         Assert.areEqual(String.valueOf(accounts[0].Id), ((List<Object>) mockLogger.related(1).get('Account'))[0], 'toObject');
         Assert.areEqual(String.valueOf(accounts[1].Id), ((List<Object>) mockLogger.related(2).get('Account'))[0], 'toId');
         for (Integer i = 3; i < 9; i++) {
-            Assert.areEqual(rflib_AccessEventLogger.QUERY_EVENT_NAME, mockLogger.capturedEvents[i].eventName);
+            Assert.areEqual(rflib_AccessEventLogger.QUERY_EVENT_NAME, mockLogger.rows[i].Event_Name__c);
             Assert.areEqual(3, ((List<Object>) mockLogger.related(i).get('Account')).size(), 'Result method #' + i);
         }
     }
 
     @IsTest
     private static void testDoesNotLogAggregatesOrEmptyResults() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         setSwitch(true);
 
         rflib_GovSOQL.of(Account.SObjectType).toList();
@@ -182,12 +182,12 @@ private class rflib_GovSOQLTest {
         rflib_GovSOQL.of(Account.SObjectType).toInteger();
         rflib_GovSOQL.of(Account.SObjectType).count().toAggregated();
 
-        Assert.areEqual(0, mockLogger.capturedEvents.size());
+        Assert.areEqual(0, mockLogger.rows.size());
     }
 
     @IsTest
     private static void testMockedQueriesAreLogged() {
-        rflib_GovMockApplicationEventLogger mockLogger = setupMockLogger();
+        rflib_GovMockBigObjectExecutor mockLogger = setupMockLogger();
         setSwitch(true);
         rflib_SOQL.mock('govQuery').thenReturn(new List<SObject>{
             new Account(Id = rflib_SOQL.IdGenerator.get(Account.SObjectType), Name = 'Mock 1'),
@@ -197,7 +197,7 @@ private class rflib_GovSOQLTest {
         List<SObject> result = rflib_GovSOQL.of(Account.SObjectType).with(Account.Name).mockId('govQuery').toList();
 
         Assert.areEqual(2, result.size());
-        Assert.areEqual(1, mockLogger.capturedEvents.size());
+        Assert.areEqual(1, mockLogger.rows.size());
         Assert.areEqual(2, ((List<Object>) mockLogger.related(0).get('Account')).size());
     }
 }
