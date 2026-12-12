@@ -45,7 +45,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
     @IsTest
     private static void testQueryChunk_FirstChunkHasNoCursorPredicate() {
         rflib_BigObjectQueryController.ResolvedConfig config = createConfig('DESC', 3);
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>{ createRecord(BOUNDARY, 'A'), createRecord(EARLIER, 'B') });
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>{ createRecord(BOUNDARY, 'A'), createRecord(EARLIER, 'B') });
 
         rflib_BigObjectQueryController.ChunkResult result = new rflib_DefaultBigObjectQueryService()
             .queryChunk(config, null);
@@ -67,7 +67,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
     @IsTest
     private static void testQueryChunk_ReadAheadStaysWithinTheSoqlRowLimit() {
         rflib_BigObjectQueryController.ResolvedConfig config = createConfig('DESC', 50000);
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>());
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>());
 
         new rflib_DefaultBigObjectQueryService().queryChunk(config, null);
 
@@ -78,7 +78,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
     @IsTest
     private static void testQueryChunk_DescendingCursorUsesInclusiveUpperBound() {
         rflib_BigObjectQueryController.ResolvedConfig config = createConfig('DESC', 3);
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>());
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>());
 
         new rflib_DefaultBigObjectQueryService().queryChunk(config, createCursor(BOUNDARY, new List<String>(), 3));
 
@@ -91,7 +91,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
     @IsTest
     private static void testQueryChunk_AscendingCursorUsesInclusiveLowerBound() {
         rflib_BigObjectQueryController.ResolvedConfig config = createConfig('ASC', 3);
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>());
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>());
 
         new rflib_DefaultBigObjectQueryService().queryChunk(config, createCursor(BOUNDARY, new List<String>(), 3));
 
@@ -108,7 +108,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
         rflib_Application_Event_Archive__b newC = createRecord(BOUNDARY, 'C');
         rflib_Application_Event_Archive__b newD = createRecord(EARLIER, 'D');
         rflib_Application_Event_Archive__b readAheadE = createRecord(EARLIEST, 'E');
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>{ seenA, seenB, newC, newD, readAheadE });
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>{ seenA, seenB, newC, newD, readAheadE });
 
         rflib_BigObjectQueryController.QueryCursor cursor = createCursor(
             BOUNDARY,
@@ -139,7 +139,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
         rflib_Application_Event_Archive__b seenA = createRecord(BOUNDARY, 'A');
         rflib_Application_Event_Archive__b seenB = createRecord(BOUNDARY, 'B');
         rflib_Application_Event_Archive__b newC = createRecord(BOUNDARY, 'C');
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>{ seenA, seenB, newC });
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>{ seenA, seenB, newC });
 
         rflib_BigObjectQueryController.ChunkResult result = new rflib_DefaultBigObjectQueryService()
             .queryChunk(config, createCursor(BOUNDARY, new List<String>{ createKey(seenA), createKey(seenB) }, 2));
@@ -159,7 +159,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
         rflib_Application_Event_Archive__b seenA = createRecord(BOUNDARY, 'A');
         rflib_Application_Event_Archive__b seenB = createRecord(BOUNDARY, 'B');
         rflib_Application_Event_Archive__b readAheadC = createRecord(BOUNDARY, 'C');
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>{ seenA, seenB, readAheadC });
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>{ seenA, seenB, readAheadC });
 
         rflib_BigObjectQueryController.ChunkResult result = new rflib_DefaultBigObjectQueryService()
             .queryChunk(config, createCursor(BOUNDARY, new List<String>{ createKey(seenA), createKey(seenB) }, 2));
@@ -177,7 +177,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
         rflib_BigObjectQueryController.ResolvedConfig config = createConfig('DESC', 2);
         rflib_Application_Event_Archive__b seenA = createRecord(BOUNDARY, 'A');
         rflib_Application_Event_Archive__b seenB = createRecord(BOUNDARY, 'B');
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>{ seenA, seenB });
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>{ seenA, seenB });
 
         rflib_BigObjectQueryController.ChunkResult result = new rflib_DefaultBigObjectQueryService()
             .queryChunk(config, createCursor(BOUNDARY, new List<String>{ createKey(seenA), createKey(seenB) }, 2));
@@ -193,7 +193,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
         rflib_Application_Event_Archive__b seenA = createRecord(BOUNDARY, 'A');
         rflib_Application_Event_Archive__b seenB = createRecord(BOUNDARY, 'B');
         rflib_Application_Event_Archive__b readAheadC = createRecord(EARLIER, 'C');
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>{ seenA, seenB, readAheadC });
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>{ seenA, seenB, readAheadC });
 
         rflib_BigObjectQueryController.ChunkResult result = new rflib_DefaultBigObjectQueryService()
             .queryChunk(config, createCursor(BOUNDARY, new List<String>{ createKey(seenA), createKey(seenB) }, 2));
@@ -213,7 +213,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
         seen.Related_Record_ID__c = 'z';
         rflib_Application_Event_Archive__b other = createRecord(BOUNDARY, 'x');
         other.Related_Record_ID__c = 'y||z';
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>{ seen, other });
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>{ seen, other });
 
         rflib_BigObjectQueryController.ChunkResult result = new rflib_DefaultBigObjectQueryService()
             .queryChunk(config, createCursor(BOUNDARY, new List<String>{ createKey(seen) }, 1));
@@ -228,7 +228,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
         config.filters = new List<rflib_BigObjectQueryController.IndexFilter>{
             createRange('Occurred_On__c', EARLIEST, BOUNDARY.addDays(1))
         };
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>());
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>());
 
         new rflib_DefaultBigObjectQueryService().queryChunk(config, createCursor(BOUNDARY, new List<String>(), 3));
 
@@ -244,7 +244,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
         config.filters = new List<rflib_BigObjectQueryController.IndexFilter>{
             createRange('Occurred_On__c', BOUNDARY, null)
         };
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>());
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>());
 
         new rflib_DefaultBigObjectQueryService().queryChunk(config, createCursor(EARLIER, new List<String>(), 3));
 
@@ -260,7 +260,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
         config.filters = new List<rflib_BigObjectQueryController.IndexFilter>{
             createEquals('Occurred_On__c', iso(BOUNDARY))
         };
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>{ createRecord(BOUNDARY, 'B'), createRecord(BOUNDARY, 'C') });
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>{ createRecord(BOUNDARY, 'B'), createRecord(BOUNDARY, 'C') });
 
         rflib_BigObjectQueryController.QueryCursor cursor = new rflib_BigObjectQueryController.QueryCursor();
         cursor.boundaryValue = 'B';
@@ -281,7 +281,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
             createEquals('Occurred_On__c', iso(BOUNDARY)),
             createIn('Event_Name__c', new List<String>{ 'A', 'B', 'C' })
         };
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>());
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>());
 
         rflib_BigObjectQueryController.QueryCursor cursor = new rflib_BigObjectQueryController.QueryCursor();
         cursor.boundaryValue = 'B';
@@ -327,7 +327,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
             createEquals('Related_Record_ID__c', 'REL'),
             createEquals('Created_By_ID__c', 'USER')
         };
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>{ createRecord(BOUNDARY, 'A') });
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>{ createRecord(BOUNDARY, 'A') });
 
         rflib_BigObjectQueryController.ChunkResult result = new rflib_DefaultBigObjectQueryService()
             .queryChunk(config, null);
@@ -346,7 +346,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
         config.queryFields = config.indexFields;
         config.chunkSize = 1;
         config.fieldDescribes.put('CloseDate', Opportunity.CloseDate.getDescribe());
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>{ new Opportunity(CloseDate = Date.newInstance(2026, 10, 1)) });
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>{ new Opportunity(CloseDate = Date.newInstance(2026, 10, 1)) });
 
         rflib_BigObjectQueryController.ChunkResult result = new rflib_DefaultBigObjectQueryService()
             .queryChunk(config, null);
@@ -371,7 +371,7 @@ private class rflib_DefaultBigObjectQueryServiceTest {
             createEquals('CloseDate', '2026-10-01'),
             createIn('Amount', new List<String>{ '100', '200', '300' })
         };
-        rflib_SOQL.setMock(MOCK_ID, new List<SObject>());
+        rflib_SOQL.mock(MOCK_ID).thenReturn(new List<SObject>());
 
         rflib_BigObjectQueryController.QueryCursor cursor = new rflib_BigObjectQueryController.QueryCursor();
         cursor.boundaryValue = '200';

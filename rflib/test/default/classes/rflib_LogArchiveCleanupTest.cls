@@ -61,7 +61,7 @@ private class rflib_LogArchiveCleanupTest {
     static void testBatchProcessing() {
         // GIVEN
         List<rflib_Logs_Archive__b> mockArchives = createMockArchives(10);
-        rflib_SOQL.setMock('LogArchiveCleanup.start', mockArchives);
+        rflib_SOQL.mock('LogArchiveCleanup.start').thenReturn(mockArchives);
         
         // Mock the DML executor to avoid callout issues
         List<Database.DeleteResult> successResults = createSuccessDeleteResults(10);
@@ -86,7 +86,7 @@ private class rflib_LogArchiveCleanupTest {
     static void testStartMethod() {
         // GIVEN
         List<rflib_Logs_Archive__b> mockArchives = createMockArchives(10);
-        rflib_SOQL.setMock('LogArchiveCleanup.start', mockArchives);
+        rflib_SOQL.mock('LogArchiveCleanup.start').thenReturn(mockArchives);
         
         rflib_LogArchiveCleanup cleanup = new rflib_LogArchiveCleanup();
         

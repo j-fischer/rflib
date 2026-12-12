@@ -40,7 +40,7 @@ private class rflib_BigObjectStatControllerTest {
             createStat('rflib_Application_Event_Archive__b', 200)
         };
         
-        rflib_SOQL.setMock(MOCK_ID, mockStats);
+        rflib_SOQL.mock(MOCK_ID).thenReturn(mockStats);
 
         // WHEN
         Test.startTest();
