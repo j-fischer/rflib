@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Beyond The Cloud Sp. z o.o. (BeyondTheCloud.Dev)
  * Licensed under the MIT License (https://github.com/beyond-the-cloud-dev/soql-lib/blob/main/LICENSE)
  *
- * v6.13.0
+ * v6.14.0
  *
  * PMD False Positives:
  * - CyclomaticComplexity: It is a library and we tried to put everything into ONE test class
@@ -1928,6 +1928,264 @@ private class rflib_SOQL_Test {
     }
 
     @IsTest
+    static void formulaMinus() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') > 100', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaPlus() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount + ExpectedRevenue').greaterThan(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount + ExpectedRevenue\') > 100', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaWithRelationshipField() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Account.AnnualRevenue - Amount').greaterThan(0)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Account.AnnualRevenue - Amount\') > 0', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaEqual() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').equal(0)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') = 0', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaNotEqual() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').notEqual(0)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') != 0', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaLessThan() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').lessThan(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') < 100', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaLessOrEqual() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').lessOrEqual(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') <= 100', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaGreaterOrEqual() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').greaterOrEqual(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') >= 100', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaEqualDate() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('CloseDate + Probability').equal(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate + Probability\') = 2026-01-15', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaNotEqualDate() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('CloseDate + Probability').notEqual(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate + Probability\') != 2026-01-15', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaLessThanDate() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('CloseDate - Probability').lessThan(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate - Probability\') < 2026-01-15', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaLessOrEqualDate() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('CloseDate - Probability').lessOrEqual(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate - Probability\') <= 2026-01-15', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaGreaterThanDate() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('CloseDate + Probability').greaterThan(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate + Probability\') > 2026-01-15', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaGreaterOrEqualDate() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('CloseDate + Probability').greaterOrEqual(Date.newInstance(2026, 1, 15))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'CloseDate + Probability\') >= 2026-01-15', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaDecimalValue() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100.50)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') > 100.50', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaNegativeValue() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').lessThan(-5.5)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') < -5.5', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaValueWithoutExponent() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').greaterThan(Decimal.valueOf('1E+10'))).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') > 10000000000', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaEscapesSingleQuotes() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount\' - ExpectedRevenue').greaterThan(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount\\\' - ExpectedRevenue\') > 100', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaEscapesBackslashes() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType).whereAre(rflib_SOQL.Formula('Amount\\ - ExpectedRevenue').greaterThan(100)).toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE FORMULA(\'Amount\\\\ - ExpectedRevenue\') > 100', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaWithFilter() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType)
+            .whereAre(rflib_SOQL.Filter.with(Opportunity.StageName).equal('Closed Won'))
+            .whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100))
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT Id FROM Opportunity WHERE StageName = :v1 AND FORMULA(\'Amount - ExpectedRevenue\') > 100',
+            soql,
+            'The generated rflib_SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void formulaInFilterGroup() {
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType)
+            .whereAre(
+                rflib_SOQL.FilterGroup
+                    .add(rflib_SOQL.Filter.with(Opportunity.StageName).equal('Closed Won'))
+                    .add(rflib_SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100))
+                    .anyConditionMatching()
+            )
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT Id FROM Opportunity WHERE (StageName = :v1 OR FORMULA(\'Amount - ExpectedRevenue\') > 100)',
+            soql,
+            'The generated rflib_SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void formulaIgnoreWhen() {
+        // Setup
+        Decimal minimumMargin = null;
+
+        // Test
+        String soql = rflib_SOQL.of(Opportunity.SObjectType)
+            .whereAre(
+                rflib_SOQL.FilterGroup
+                    .add(rflib_SOQL.Filter.with(Opportunity.StageName).equal('Closed Won'))
+                    .add(rflib_SOQL.Formula('Amount - ExpectedRevenue').greaterThan(minimumMargin).ignoreWhen(minimumMargin == null))
+            )
+            .toString();
+
+        // Verify
+        Assert.areEqual('SELECT Id FROM Opportunity WHERE (StageName = :v1)', soql, 'The generated rflib_SOQL should match the expected one.');
+    }
+
+    @IsTest
+    static void formulaInSubQuery() {
+        // Test
+        String soql = rflib_SOQL.of(Account.SObjectType)
+            .with(Account.Name)
+            .with(rflib_SOQL.SubQuery.of('Opportunities').with(Opportunity.Id).whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100)))
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT Name , (SELECT Id FROM Opportunities WHERE FORMULA(\'Amount - ExpectedRevenue\') > 100) FROM Account',
+            soql,
+            'The generated rflib_SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
+    static void formulaInInnerJoin() {
+        // Test
+        String soql = rflib_SOQL.of(Account.SObjectType)
+            .whereAre(
+                rflib_SOQL.Filter.id().isIn(rflib_SOQL.InnerJoin.of(Opportunity.SObjectType).with(Opportunity.AccountId).whereAre(rflib_SOQL.Formula('Amount - ExpectedRevenue').greaterThan(100)))
+            )
+            .toString();
+
+        // Verify
+        Assert.areEqual(
+            'SELECT Id FROM Account WHERE Id IN (SELECT AccountId FROM Opportunity WHERE FORMULA(\'Amount - ExpectedRevenue\') > 100)',
+            soql,
+            'The generated rflib_SOQL should match the expected one.'
+        );
+    }
+
+    @IsTest
     static void filtersGroup() {
         // Test
         rflib_SOQL.Queryable builder = rflib_SOQL.of(Account.SObjectType)
@@ -3819,19 +4077,6 @@ private class rflib_SOQL_Test {
     }
 
     @IsTest
-    static void mockId() {
-        // Setup
-        List<Account> accounts = new List<Account>{ new Account(Name = 'Test 1'), new Account(Name = 'Test 2') };
-
-        // Test
-        rflib_SOQL.setMock('mockingQuery', accounts);
-        List<Account> result = rflib_SOQL.of(Account.SObjectType).with(Account.Name).mockId('mockingQuery').toList();
-
-        // Verify
-        Assert.areEqual(accounts, result, 'The mocked accounts should be returned.');
-    }
-
-    @IsTest
     static void mockWithoutMockId() {
         // Setup
         rflib_SOQL.mock(Account.SObjectType).thenReturn(new List<Account>{ new Account(Name = 'Test 1'), new Account(Name = 'Test 2') });
@@ -3867,19 +4112,6 @@ private class rflib_SOQL_Test {
 
         // Verify
         Assert.areEqual(0, accounts.size(), 'The mocked accounts should be returned.');
-    }
-
-    @IsTest
-    static void mockingSingleRecord() {
-        // Setup
-        Account testAccount = new Account(Name = 'Test 1');
-
-        // Test
-        rflib_SOQL.setMock('mockingQuery', testAccount);
-        Account result = (Account) rflib_SOQL.of(Account.SObjectType).with(Account.Name).mockId('mockingQuery').toObject();
-
-        // Verify
-        Assert.areEqual(testAccount, result, 'The mocked account should be returned.');
     }
 
     @IsTest
@@ -3925,26 +4157,6 @@ private class rflib_SOQL_Test {
     }
 
     @IsTest
-    static void mockNoResult() {
-        // Test
-        rflib_SOQL.setMock('mockingQuery', new List<Account>());
-        Account result = (Account) rflib_SOQL.of(Account.SObjectType).with(Account.Name).mockId('mockingQuery').toObject();
-
-        // Verify
-        Assert.isNull(result, 'The result should be null when no records are mocked.');
-    }
-
-    @IsTest
-    static void mockNoResultWithNull() {
-        // Test
-        rflib_SOQL.setMock('mockingQuery', (Account) null);
-        Account result = (Account) rflib_SOQL.of(Account.SObjectType).with(Account.Name).mockId('mockingQuery').toObject();
-
-        // Verify
-        Assert.isNull(result, 'The result should be null when no records are mocked.');
-    }
-
-    @IsTest
     static void mockNoResults() {
         // Test
         rflib_SOQL.mock('mockingQuery').thenReturn(new List<Account>());
@@ -3952,19 +4164,6 @@ private class rflib_SOQL_Test {
 
         // Verify
         Assert.isTrue(result.isEmpty(), 'The result should be empty when no records are mocked.');
-    }
-
-    @IsTest
-    static void mockingMultipleRecords() {
-        // Setup
-        List<Account> testAccounts = new List<Account>{ new Account(Name = 'Test 1'), new Account(Name = 'Test 2') };
-
-        // Test
-        rflib_SOQL.setMock('mockingQuery', testAccounts);
-        List<Account> result = rflib_SOQL.of(Account.SObjectType).with(Account.Name).mockId('mockingQuery').toList();
-
-        // Verify
-        Assert.areEqual(testAccounts, result, 'The mocked accounts should be returned.');
     }
 
     @IsTest
@@ -4031,16 +4230,6 @@ private class rflib_SOQL_Test {
         // Verify
         Assert.isNotNull(queryException, 'The query exception should be thrown, because it\'s mocked.');
         Assert.areEqual(message, queryException.getMessage(), 'The query exception should be thrown.');
-    }
-
-    @IsTest
-    static void mockingCount() {
-        // Test
-        rflib_SOQL.setCountMock('mockingQuery', 2);
-        Integer result = rflib_SOQL.of(Account.SObjectType).count().mockId('mockingQuery').toInteger();
-
-        // Verify
-        Assert.areEqual(2, result, 'The mocked count should be returned.');
     }
 
     @IsTest
@@ -5339,6 +5528,126 @@ private class rflib_SOQL_Test {
 
         // Verify
         Assert.areEqual(4, result.size(), 'The result map should have 4 keys for each account name.');
+    }
+
+    @IsTest
+    static void mockedToMapWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        List<Schema.Location> locations = new List<Schema.Location>{ new Schema.Location(Name = 'Location 1'), new Schema.Location(Name = 'Location 2') };
+
+        // Test
+        rflib_SOQL.mock('mockingQuery').thenReturn(locations);
+        Map<Id, Schema.Location> result = (Map<Id, Schema.Location>) rflib_SOQL.of(Schema.Location.SObjectType).with(Schema.Location.Name).mockId('mockingQuery').toMap();
+
+        // Verify
+        Assert.areEqual(locations.size(), result.size(), 'The result map should have one entry per mocked location.');
+
+        Assert.isTrue(result.containsKey(locations[0].Id), 'The result map should be keyed by the first mocked location Id.');
+        Assert.isTrue(result.containsKey(locations[1].Id), 'The result map should be keyed by the second mocked location Id.');
+    }
+
+    @IsTest
+    static void mockedToMapForAddressWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        List<Schema.Address> addresses = new List<Schema.Address>{ new Schema.Address(City = 'Warsaw'), new Schema.Address(City = 'Berlin') };
+
+        // Test
+        rflib_SOQL.mock('mockingQuery').thenReturn(addresses);
+        Map<Id, Schema.Address> result = (Map<Id, Schema.Address>) rflib_SOQL.of(Schema.Address.SObjectType).with(Schema.Address.City).mockId('mockingQuery').toMap();
+
+        // Verify
+        Assert.areEqual(addresses.size(), result.size(), 'The result map should have one entry per mocked address.');
+    }
+
+    @IsTest
+    static void mockedToIdMapByWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        rflib_SOQL.mock('mockingQuery')
+            .thenReturn(
+                new List<Schema.Location>{
+                    new Schema.Location(Name = 'Location 1', OwnerId = rflib_SOQL.IdGenerator.get(User.SObjectType)),
+                    new Schema.Location(Name = 'Location 2', OwnerId = rflib_SOQL.IdGenerator.get(User.SObjectType))
+                }
+            );
+
+        // Test
+        Map<Id, Schema.Location> result = (Map<Id, Schema.Location>) rflib_SOQL.of(Schema.Location.SObjectType)
+            .with(Schema.Location.Name, Schema.Location.OwnerId)
+            .mockId('mockingQuery')
+            .toIdMapBy(Schema.Location.OwnerId);
+
+        // Verify
+        Assert.areEqual(2, result.size(), 'The result map should have one entry per owner.');
+    }
+
+    @IsTest
+    static void mockedToAggregatedIdMapByWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        Id ownerId = rflib_SOQL.IdGenerator.get(User.SObjectType);
+
+        rflib_SOQL.mock('mockingQuery')
+            .thenReturn(new List<Schema.Location>{ new Schema.Location(Name = 'Location 1', OwnerId = ownerId), new Schema.Location(Name = 'Location 2', OwnerId = ownerId) });
+
+        // Test
+        Map<Id, List<Schema.Location>> result = (Map<Id, List<Schema.Location>>) rflib_SOQL.of(Schema.Location.SObjectType)
+            .with(Schema.Location.Name, Schema.Location.OwnerId)
+            .mockId('mockingQuery')
+            .toAggregatedIdMapBy(Schema.Location.OwnerId);
+
+        // Verify
+        Assert.areEqual(1, result.size(), 'The result map should have one entry, because both locations have the same owner.');
+        Assert.areEqual(2, result.get(ownerId).size(), 'The owner entry should hold both locations.');
+    }
+
+    @IsTest
+    static void mockedToMapWithCustomKeyWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        rflib_SOQL.mock('mockingQuery').thenReturn(new List<Schema.Location>{ new Schema.Location(Name = 'Location 1'), new Schema.Location(Name = 'Location 2') });
+
+        // Test
+        Map<String, Schema.Location> result = (Map<String, Schema.Location>) rflib_SOQL.of(Schema.Location.SObjectType)
+            .with(Schema.Location.Name)
+            .mockId('mockingQuery')
+            .toMap(Schema.Location.Name);
+
+        // Verify
+        Assert.areEqual(2, result.size(), 'The result map should have one entry per location name.');
+        Assert.isTrue(result.containsKey('Location 1'), 'The result map should be keyed by location name.');
+    }
+
+    @IsTest
+    static void mockedToAggregatedMapWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        rflib_SOQL.mock('mockingQuery')
+            .thenReturn(
+                new List<Schema.Location>{
+                    new Schema.Location(Name = 'Location 1', LocationType = 'Warehouse'),
+                    new Schema.Location(Name = 'Location 2', LocationType = 'Warehouse')
+                }
+            );
+
+        // Test
+        Map<String, List<Schema.Location>> result = (Map<String, List<Schema.Location>>) rflib_SOQL.of(Schema.Location.SObjectType)
+            .with(Schema.Location.Name, Schema.Location.LocationType)
+            .mockId('mockingQuery')
+            .toAggregatedMap(Schema.Location.LocationType);
+
+        // Verify
+        Assert.areEqual(1, result.size(), 'The result map should have one entry, because both locations have the same type.');
+        Assert.areEqual(2, result.get('Warehouse').size(), 'The type entry should hold both locations.');
+    }
+
+    @IsTest
+    static void mockedRecordsAreStrippedWhenObjectNameClashesWithSystemClass() {
+        // Setup
+        rflib_SOQL.mock('mockingQuery').thenReturn(new List<Schema.Location>{ new Schema.Location(Name = 'Location 1', ExternalReference = 'EXT-1') });
+
+        // Test
+        Schema.Location result = (Schema.Location) rflib_SOQL.of(Schema.Location.SObjectType).with(Schema.Location.Name).mockId('mockingQuery').toObject();
+
+        // Verify
+        Assert.areEqual('Location 1', result.Name, 'The queried field should be kept on the mocked record.');
+        Assert.isNull(result.ExternalReference, 'The field that is not in the query should be stripped from the mocked record.');
     }
 
     @IsTest
