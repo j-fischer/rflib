@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Managed_By_Sync__c</fullName>
+    <description>When checked, the RFLIB CLI plugin may change or delete this record when it syncs the configuration with the record pages.</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Managed By Sync</label>
+    <defaultValue>false</defaultValue>
+    <type>Checkbox</type>
+</CustomField>

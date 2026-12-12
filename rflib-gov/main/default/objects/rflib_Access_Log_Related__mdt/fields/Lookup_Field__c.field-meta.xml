@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lookup_Field__c</fullName>
+    <description>Child: the field on the related object that points to the main record, such as ParentId. Parent: the lookup field on the main record, such as AccountId.</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Lookup Field</label>
+    <length>80</length>
+    <required>true</required>
+    <unique>false</unique>
+    <type>Text</type>
+</CustomField>

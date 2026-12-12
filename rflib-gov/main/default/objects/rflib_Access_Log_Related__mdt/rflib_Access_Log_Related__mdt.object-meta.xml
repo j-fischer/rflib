@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>One related list (Child) or parent lookup (Parent) shown on a record page configured by an RFLIB Access Log Page record. The IDs of the records it returns are added to the access event of the page view.</description>
+    <label>RFLIB Access Log Related</label>
+    <pluralLabel>RFLIB Access Log Related</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

@@ -57,6 +57,22 @@
           "package": "RFLIB@10.0.0-1"
         }
       ]
+    },
+    {
+      "path": "rflib-gov",
+      "default": false,
+      "package": "RFLIB-GOV",
+      "versionName": "ver 0.1.0",
+      "versionNumber": "0.1.0.NEXT",
+      "postInstallUrl": "https://github.com/j-fischer/rflib#how-tos",
+      "releaseNotesUrl": "https://github.com/j-fischer/rflib/blob/master/CHANGELOG.md",
+      "versionDescription": "Extension to RFLIB library adding record access logging and SOQL audit logging. License: BSD-3-Clause. Dependencies: RFLIB",
+      "dependencies": [
+        {
+          "package": "RFLIB",
+          "versionNumber": "11.6.0.LATEST"
+        }
+      ]
     }
   ],
   "namespace": "",

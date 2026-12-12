@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Access_Log_Page__c</fullName>
+    <description>The page configuration this entry belongs to.</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Access Log Page</label>
+    <referenceTo>rflib_Access_Log_Page__mdt</referenceTo>
+    <relationshipLabel>Related Entries</relationshipLabel>
+    <relationshipName>Related_Entries</relationshipName>
+    <required>true</required>
+    <unique>false</unique>
+    <type>MetadataRelationship</type>
+</CustomField>

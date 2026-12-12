@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Configures access logging for one Lightning record page. The rflibAccessLogContainer component on that page refers to this record by its DeveloperName. Each related list or parent lookup that the page shows has its own RFLIB Access Log Related record.</description>
+    <label>RFLIB Access Log Page</label>
+    <pluralLabel>RFLIB Access Log Pages</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

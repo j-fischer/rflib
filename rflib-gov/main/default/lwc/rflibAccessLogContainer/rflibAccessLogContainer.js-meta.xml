@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>RFLIB Access Log Container</masterLabel>
+    <description>Logs who viewed the record, and which related records the page showed, as an RFLIB application event. Configure it with an RFLIB Access Log Page custom metadata record. The component shows nothing on the page.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <property
+                name="configName"
+                type="String"
+                label="Access Log Config Name"
+                description="DeveloperName of the RFLIB Access Log Page custom metadata record for this page."
+                required="true"
+            />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>rflib_AccessLogController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>rflib_Access_Log_Page__mdt</name>
+    </customMetadataTypeAccesses>
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>rflib_Access_Log_Related__mdt</name>
+    </customMetadataTypeAccesses>
+    <description>Assign this permission set to all users who open record pages with the RFLIB Access Log Container component, so that their record views are logged.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RFLIB - Enable Access Logging</label>
+</PermissionSet>
