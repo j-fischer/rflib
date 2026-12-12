@@ -99,6 +99,19 @@ private class rflib_GovSOQLTest {
     }
 
     @IsTest
+    private static void testPassesFormulaConditionsThrough() {
+        String plain = rflib_SOQL.of(Account.SObjectType)
+            .whereAre(rflib_SOQL.Formula('NumberOfEmployees * 2').greaterThan(10))
+            .toString();
+        String governed = rflib_GovSOQL.of(Account.SObjectType)
+            .whereAre(rflib_SOQL.Formula('NumberOfEmployees * 2').greaterThan(10))
+            .toString();
+
+        Assert.areEqual(plain, governed);
+        Assert.isTrue(governed.contains('FORMULA('), governed);
+    }
+
+    @IsTest
     private static void testReturnsTheSameResultsAsThePlainBuilder() {
         setupMockLogger();
         setSwitch(true);

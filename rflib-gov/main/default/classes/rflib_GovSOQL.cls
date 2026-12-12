@@ -33,7 +33,7 @@
  *              `Governance_SOQL_Audit_Enabled` RFLIB Global Setting is `true`. Replace `rflib_SOQL.of(...)`
  *              with `rflib_GovSOQL.of(...)`; filters, subqueries and the other builder types stay `rflib_SOQL`'s.
  *
- *              GENERATED from the Queryable interface of rflib_SOQL (SOQL Lib v6.13.0) by
+ *              GENERATED from the Queryable interface of rflib_SOQL (SOQL Lib v6.14.0) by
  *              scripts/gov/generate-gov-soql.js. Do not edit by hand; regenerate after upgrading the library.
  */
 @SuppressWarnings('PMD.ClassNamingConventions,PMD.ExcessivePublicCount,PMD.ExcessiveClassLength,PMD.ApexDoc,PMD.ExcessiveParameterList,PMD.NcssTypeCount')
@@ -358,6 +358,11 @@ public inherited sharing class rflib_GovSOQL implements rflib_SOQL.Queryable {
 
     public rflib_SOQL.Queryable whereAre(rflib_SOQL.Filter filter) {
         inner.whereAre(filter);
+        return this;
+    }
+
+    public rflib_SOQL.Queryable whereAre(rflib_SOQL.Formula formula) {
+        inner.whereAre(formula);
         return this;
     }
 
