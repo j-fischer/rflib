@@ -35,11 +35,11 @@
 public inherited sharing class rflib_DatabaseDmlExecutor implements rflib_DmlExecutor {
 
     public List<Database.SaveResult> insertImmediate(List<SObject> sobjects) {
-        return Database.insertImmediate(sobjects);
+        return Database.insertImmediate(sobjects, AccessLevel.SYSTEM_MODE);
     }
 
     public List<Database.DeleteResult> deleteImmediate(List<SObject> sobjects) {
-        return Database.deleteImmediate(sobjects);
+        return Database.deleteImmediate(sobjects, AccessLevel.SYSTEM_MODE);
     }
     
 }

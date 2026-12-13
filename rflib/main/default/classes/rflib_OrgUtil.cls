@@ -27,13 +27,13 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 @SuppressWarnings('PMD.ClassNamingConventions')
-public class rflib_OrgUtil {
+public inherited sharing class rflib_OrgUtil {
 
     @TestVisible
     private static Boolean isSandbox {
         get {
             if (isSandbox == null) {
-                isSandbox = [SELECT IsSandbox FROM Organization LIMIT 1].IsSandbox;
+                isSandbox = [SELECT IsSandbox FROM Organization WITH SYSTEM_MODE LIMIT 1].IsSandbox;
             }
             return isSandbox;
         }

@@ -27,7 +27,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 @SuppressWarnings('PMD.ClassNamingConventions')
-public class rflib_DatabaseCursorQueryResult {
+public inherited sharing class rflib_DatabaseCursorQueryResult {
 
     public final Integer position;
     public final Integer resultSize;

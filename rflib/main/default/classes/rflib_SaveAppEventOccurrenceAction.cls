@@ -50,7 +50,7 @@ public with sharing class rflib_SaveAppEventOccurrenceAction {
             } 
         
             LOGGER.info('Inserting events; ' + eventsToSave);
-            insert eventsToSave;
+            insert as system eventsToSave;
         } catch (Exception ex) {
             LOGGER.error('Failed to insert application events', ex);
         }

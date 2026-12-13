@@ -31,7 +31,7 @@
  * @description This is an abstract class that implements the trigger handler with a default onConsecutiveRun of logging there is no consecutive run implemented.
  */
 @SuppressWarnings('PMD.ClassNamingConventions,PMD.EmptyStatementBlock')
-public abstract class rflib_SingleRunOnlyTriggerHandler implements rflib_TriggerHandler {
+public abstract inherited sharing class rflib_SingleRunOnlyTriggerHandler implements rflib_TriggerHandler {
     private static final rflib_Logger SINGLE_RUN_LOGGER = rflib_LoggerUtil.getFactory()
         .createLogger('rflib_SingleRunOnlyTriggerHandler');
 

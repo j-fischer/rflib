@@ -27,7 +27,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 @SuppressWarnings('PMD.ClassNamingConventions')
-global class rflib_OmniStudioRemoteActions implements System.Callable {
+global inherited sharing class rflib_OmniStudioRemoteActions implements System.Callable {
     @TestVisible
     private static rflib_LoggerFactory loggerFactory = rflib_LoggerUtil.getFactory();
     @TestVisible

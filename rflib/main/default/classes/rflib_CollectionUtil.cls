@@ -27,7 +27,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 @SuppressWarnings('PMD.ClassNamingConventions')
-public class rflib_CollectionUtil {
+public inherited sharing class rflib_CollectionUtil {
     
 
     public static List<Object> sublist(List<Object> input, Integer startIndex, Integer count) {

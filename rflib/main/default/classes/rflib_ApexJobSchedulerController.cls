@@ -54,6 +54,7 @@ public with sharing class rflib_ApexJobSchedulerController {
                 SELECT Id, CronExpression, TimesTriggered, NextFireTime, State
                 FROM CronTrigger
                 WHERE CronJobDetail.Name = :jobName
+                WITH SYSTEM_MODE
                 LIMIT 1
             ];
             LOGGER.debug('Fetched CronTriggers count: ' + String.valueOf(cronTriggers.size()));
@@ -137,6 +138,7 @@ public with sharing class rflib_ApexJobSchedulerController {
                 SELECT Id
                 FROM CronTrigger
                 WHERE CronJobDetail.Name = :jobName
+                WITH SYSTEM_MODE
                 LIMIT 1
             ];
 
@@ -145,6 +147,7 @@ public with sharing class rflib_ApexJobSchedulerController {
                     SELECT ApexClass.Name, ApexClass.NamespacePrefix
                     FROM AsyncApexJob
                     WHERE CronTriggerId = :cronTriggers[0].Id AND JobType = 'ScheduledApex'
+                    WITH SYSTEM_MODE
                     LIMIT 1
                 ];
                 String jobClassName = scheduledApexJobs.isEmpty() ? null : getFullClassName(scheduledApexJobs[0].ApexClass);

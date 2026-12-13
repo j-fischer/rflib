@@ -42,7 +42,7 @@ private class rflib_BigObjectCounterTest {
             Name = BIG_OBJECT_TYPE,
             Record_Count__c = 0
         );
-        insert countRecord;
+        insert as system countRecord;
     }
     
     @IsTest
@@ -72,7 +72,7 @@ private class rflib_BigObjectCounterTest {
         Test.stopTest();
         
         // THEN
-        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE LIMIT 1];
+        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE WITH SYSTEM_MODE LIMIT 1];
         System.assertEquals(5, result.Record_Count__c, 'Count should be updated to 5');
     }
     
@@ -107,7 +107,7 @@ private class rflib_BigObjectCounterTest {
         Test.stopTest();
         
         // THEN
-        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE LIMIT 1];
+        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE WITH SYSTEM_MODE LIMIT 1];
         System.assertEquals(15, result.Record_Count__c, 'Count should be updated from 10 to 15');
     }
     
@@ -137,7 +137,7 @@ private class rflib_BigObjectCounterTest {
         Test.stopTest();
         
         // THEN
-        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE LIMIT 1];
+        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE WITH SYSTEM_MODE LIMIT 1];
         System.assertEquals(10, result.Record_Count__c, 'Count should remain at 10');
     }
     
@@ -169,7 +169,7 @@ private class rflib_BigObjectCounterTest {
         Test.stopTest();
         
         // THEN
-        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE LIMIT 1];
+        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE WITH SYSTEM_MODE LIMIT 1];
         System.assertEquals(5, result.Record_Count__c, 'Count should be updated to 5');
         // We can't directly test if a new batch was chained, but the counter should have processed all records
     }
@@ -207,7 +207,7 @@ private class rflib_BigObjectCounterTest {
         Test.stopTest();
         
         // THEN
-        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE LIMIT 1];
+        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE WITH SYSTEM_MODE LIMIT 1];
         System.assertEquals(6, result.Record_Count__c, 'Count should be 6 even with distinct compound keys');
     }
     

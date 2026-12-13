@@ -39,6 +39,7 @@ public with sharing class rflib_UserPermSetManagerController {
                 SELECT Id, PermissionSet.Name, PermissionSet.Label
                 FROM PermissionSetAssignment
                 WHERE Assignee.Alias = :alias
+                WITH SYSTEM_MODE
                 ORDER BY PermissionSet.Label ASC
             ];
             
@@ -58,7 +59,7 @@ public with sharing class rflib_UserPermSetManagerController {
     public static List<PermissionSet> getAllPermissionSets() {
         try {
             rflib_LoggerUtil.logInternal(LOGGER, 'getAllPermissionSets() invoked');
-            return [SELECT Id, Name, Label FROM PermissionSet WHERE IsOwnedByProfile = false ORDER BY Label];
+            return [SELECT Id, Name, Label FROM PermissionSet WHERE IsOwnedByProfile = false WITH SYSTEM_MODE ORDER BY Label];
         } catch (Exception ex) {
             LOGGER.error('Error in getAllPermissionSets method', ex);
             throw rflib_ControllerUtil.createAuraHandledException(ex.getMessage());
@@ -74,7 +75,7 @@ public with sharing class rflib_UserPermSetManagerController {
                 );
             }
 
-            User user = [SELECT Id FROM User WHERE Alias = :alias LIMIT 1];
+            User user = [SELECT Id FROM User WHERE Alias = :alias WITH SYSTEM_MODE LIMIT 1];
             PermissionSetAssignment psa = new PermissionSetAssignment(
                 AssigneeId = user.Id,
                 PermissionSetId = permissionSetId
