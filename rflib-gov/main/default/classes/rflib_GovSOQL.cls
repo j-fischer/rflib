@@ -361,11 +361,6 @@ public inherited sharing class rflib_GovSOQL implements rflib_SOQL.Queryable {
         return this;
     }
 
-    public rflib_SOQL.Queryable whereAre(rflib_SOQL.Formula formula) {
-        inner.whereAre(formula);
-        return this;
-    }
-
     public rflib_SOQL.Queryable whereAre(String conditions) {
         inner.whereAre(conditions);
         return this;

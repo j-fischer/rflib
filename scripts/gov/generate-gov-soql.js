@@ -25,7 +25,6 @@ const NESTED_TYPES = [
     'TypeOf',
     'FilterGroup',
     'Filter',
-    'Formula',
     'InnerJoin',
     'HavingFilterGroup',
     'HavingFilter',
