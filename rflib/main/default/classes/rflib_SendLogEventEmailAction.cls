@@ -45,7 +45,7 @@ public with sharing class rflib_SendLogEventEmailAction {
     private static Boolean USE_ORG_WIDE_EMAIL_ADDRESS = ! rflib_GlobalSettings.useDefaultWorkflowUserForLogEventsOrDefault;
 
     @TestVisible
-    private static List<ApexEmailNotification> APEX_EMAIL_NOTIFICATION = [SELECT Email, UserId FROM ApexEmailNotification];
+    private static List<ApexEmailNotification> APEX_EMAIL_NOTIFICATION = [SELECT Email, UserId FROM ApexEmailNotification WITH SYSTEM_MODE];
 
     static {
         // NOTE: It is critical to turn reporting off so that a log configuration reporting INFO statements
@@ -103,7 +103,7 @@ public with sharing class rflib_SendLogEventEmailAction {
 
     private static List<String> getEmailAddressesForUsers(List<Id> userIds) {
         List<String> result = new List<String>();
-        for (User u : [SELECT Email FROM User WHERE Id IN :userIds]) {
+        for (User u : [SELECT Email FROM User WHERE Id IN :userIds WITH SYSTEM_MODE]) {
             if (String.isNotEmpty(u.Email)) {
                 result.add(u.Email);
             }
@@ -114,7 +114,7 @@ public with sharing class rflib_SendLogEventEmailAction {
 
     private static Id getOrgWideEmailAddressId() {
         rflib_Logger_Settings__c settings = rflib_Logger_Settings__c.getOrgDefaults();
-        return [SELECT Id FROM OrgWideEmailAddress WHERE Address = :settings.Org_Wide_Email_Sender_Address__c].Id;
+        return [SELECT Id FROM OrgWideEmailAddress WHERE Address = :settings.Org_Wide_Email_Sender_Address__c WITH SYSTEM_MODE].Id;
     }
 
     private static void sendMessage(List<String> toAddresses, rflib_Log_Event__e event) {

@@ -433,7 +433,7 @@ private class rflib_PharosLogActionTest {
             createMappingRule(rflib_PharosLogAction.PHAROS_LOG_OBJECT, 'pharos__User_Id__c', 'CreatedById', false)
         };
         
-        rflib_SOQL.setMock('FieldMappingRule.getRules', mappingRules);
+        rflib_SOQL.mock('FieldMappingRule.getRules').thenReturn(mappingRules);
     }
 
     private static void setupTestFieldMappingRulesForRflib() {
@@ -445,7 +445,7 @@ private class rflib_PharosLogActionTest {
             createMappingRule(rflib_PharosLogAction.PHAROS_LOG_OBJECT, 'Log_Level__c', 'Log_Level__c', true)
         };
         
-        rflib_SOQL.setMock('FieldMappingRule.getRules', mappingRules);
+        rflib_SOQL.mock('FieldMappingRule.getRules').thenReturn(mappingRules);
     }
     
     private static rflib_Field_Mapping_Rule__mdt createMappingRule(

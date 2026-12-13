@@ -42,14 +42,14 @@ private class rflib_BigObjectCounterTest {
             Name = BIG_OBJECT_TYPE,
             Record_Count__c = 0
         );
-        insert countRecord;
+        insert as system countRecord;
     }
     
     @IsTest
     private static void testInitialBatch() {
         // GIVEN
         List<SObject> mockBigObjects = createBigObjects(5);
-        rflib_SOQL.setMock(QUERY_MOCK_ID, mockBigObjects);
+        rflib_SOQL.mock(QUERY_MOCK_ID).thenReturn(mockBigObjects);
         
         rflib_BigObjectCounter counter = new rflib_BigObjectCounter(
             BIG_OBJECT_TYPE,
@@ -72,7 +72,7 @@ private class rflib_BigObjectCounterTest {
         Test.stopTest();
         
         // THEN
-        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE LIMIT 1];
+        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE WITH SYSTEM_MODE LIMIT 1];
         System.assertEquals(5, result.Record_Count__c, 'Count should be updated to 5');
     }
     
@@ -80,7 +80,7 @@ private class rflib_BigObjectCounterTest {
     private static void testContinuationBatch() {
         // GIVEN
         List<SObject> mockBigObjects = createBigObjects(5);
-        rflib_SOQL.setMock(QUERY_MOCK_ID, mockBigObjects);
+        rflib_SOQL.mock(QUERY_MOCK_ID).thenReturn(mockBigObjects);
         
         // Start with existing count of 10
         Datetime lastIndexValue = Datetime.now();
@@ -107,14 +107,14 @@ private class rflib_BigObjectCounterTest {
         Test.stopTest();
         
         // THEN
-        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE LIMIT 1];
+        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE WITH SYSTEM_MODE LIMIT 1];
         System.assertEquals(15, result.Record_Count__c, 'Count should be updated from 10 to 15');
     }
     
     @IsTest
     private static void testEmptyBatch() {
         // GIVEN
-        rflib_SOQL.setMock(QUERY_MOCK_ID, new List<SObject>());
+        rflib_SOQL.mock(QUERY_MOCK_ID).thenReturn(new List<SObject>());
         
         rflib_BigObjectCounter counter = new rflib_BigObjectCounter(
             BIG_OBJECT_TYPE,
@@ -137,7 +137,7 @@ private class rflib_BigObjectCounterTest {
         Test.stopTest();
         
         // THEN
-        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE LIMIT 1];
+        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE WITH SYSTEM_MODE LIMIT 1];
         System.assertEquals(10, result.Record_Count__c, 'Count should remain at 10');
     }
     
@@ -146,7 +146,7 @@ private class rflib_BigObjectCounterTest {
         // GIVEN
         // Create exactly pageSize records to trigger chaining
         List<SObject> mockBigObjects = createBigObjects(5);
-        rflib_SOQL.setMock(QUERY_MOCK_ID, mockBigObjects);
+        rflib_SOQL.mock(QUERY_MOCK_ID).thenReturn(mockBigObjects);
         
         rflib_BigObjectCounter counter = new rflib_BigObjectCounter(
             BIG_OBJECT_TYPE,
@@ -169,7 +169,7 @@ private class rflib_BigObjectCounterTest {
         Test.stopTest();
         
         // THEN
-        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE LIMIT 1];
+        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE WITH SYSTEM_MODE LIMIT 1];
         System.assertEquals(5, result.Record_Count__c, 'Count should be updated to 5');
         // We can't directly test if a new batch was chained, but the counter should have processed all records
     }
@@ -184,7 +184,7 @@ private class rflib_BigObjectCounterTest {
         mockBigObjects.addAll(createBigObjects(3, createdDate));
         mockBigObjects.addAll(createBigObjects(3));
         
-        rflib_SOQL.setMock(QUERY_MOCK_ID, mockBigObjects);
+        rflib_SOQL.mock(QUERY_MOCK_ID).thenReturn(mockBigObjects);
         
         rflib_BigObjectCounter counter = new rflib_BigObjectCounter(
             BIG_OBJECT_TYPE,
@@ -207,7 +207,7 @@ private class rflib_BigObjectCounterTest {
         Test.stopTest();
         
         // THEN
-        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE LIMIT 1];
+        rflib_Big_Object_Stat__c result = [SELECT Id, Record_Count__c FROM rflib_Big_Object_Stat__c WHERE Name = :BIG_OBJECT_TYPE WITH SYSTEM_MODE LIMIT 1];
         System.assertEquals(6, result.Record_Count__c, 'Count should be 6 even with distinct compound keys');
     }
     
@@ -288,7 +288,7 @@ private class rflib_BigObjectCounterTest {
         // GIVEN
         // Create a mock implementation that will throw an exception during execute
         List<SObject> mockBigObjects = createBigObjects(5);
-        rflib_SOQL.setMock(QUERY_MOCK_ID, mockBigObjects);
+        rflib_SOQL.mock(QUERY_MOCK_ID).thenReturn(mockBigObjects);
         
         rflib_BigObjectCounter counter = new rflib_BigObjectCounter(
             BIG_OBJECT_TYPE,

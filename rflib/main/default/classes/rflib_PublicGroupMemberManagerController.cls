@@ -22,7 +22,7 @@ public without sharing class rflib_PublicGroupMemberManagerController {
     public static List<User> getGroupMembers(String groupApiName) {
         rflib_LoggerUtil.logInternal(LOGGER, 'Fetching group members for group: ' + groupApiName);
         try {
-            Group targetGroup = [SELECT Id FROM Group WHERE DeveloperName = :groupApiName AND Type = 'Regular' LIMIT 1];
+            Group targetGroup = [SELECT Id FROM Group WHERE DeveloperName = :groupApiName AND Type = 'Regular' WITH SYSTEM_MODE LIMIT 1];
 
             List<User> users = [
                 SELECT Id, Name, Username, Email
@@ -32,6 +32,7 @@ public without sharing class rflib_PublicGroupMemberManagerController {
                     FROM GroupMember
                     WHERE GroupId = :targetGroup.Id
                 )
+                WITH SYSTEM_MODE
             ];
             
             rflib_LoggerUtil.logInternal(LOGGER, 'Group members fetched successfully: ' + JSON.serialize(users));
@@ -50,11 +51,12 @@ public without sharing class rflib_PublicGroupMemberManagerController {
                 throw rflib_ControllerUtil.createAuraHandledException('You do not have permission to add group members.');
             }
 
-            Group targetGroup = [SELECT Id FROM Group WHERE DeveloperName = :groupApiName AND Type = 'Regular' LIMIT 1];
+            Group targetGroup = [SELECT Id FROM Group WHERE DeveloperName = :groupApiName AND Type = 'Regular' WITH SYSTEM_MODE LIMIT 1];
             Integer existingMembers = [
                 SELECT COUNT() 
                 FROM GroupMember 
                 WHERE GroupId = :targetGroup.Id AND UserOrGroupId = :userId
+                WITH SYSTEM_MODE
             ];
             if (existingMembers == 0) {
                 GroupMember gm = new GroupMember(GroupId = targetGroup.Id, UserOrGroupId = userId);
@@ -78,11 +80,12 @@ public without sharing class rflib_PublicGroupMemberManagerController {
                 throw rflib_ControllerUtil.createAuraHandledException('You do not have permission to remove group members.');
             }
 
-            Group targetGroup = [SELECT Id FROM Group WHERE DeveloperName = :groupApiName AND Type = 'Regular' LIMIT 1];
+            Group targetGroup = [SELECT Id FROM Group WHERE DeveloperName = :groupApiName AND Type = 'Regular' WITH SYSTEM_MODE LIMIT 1];
             List<GroupMember> membersToDelete = [
                 SELECT Id 
                 FROM GroupMember 
                 WHERE GroupId = :targetGroup.Id AND UserOrGroupId = :userId
+                WITH SYSTEM_MODE
             ];
             if (!membersToDelete.isEmpty()) {
                 Database.delete(membersToDelete, AccessLevel.USER_MODE);

@@ -349,10 +349,10 @@ public with sharing class rflib_PermissionsExplorerController {
 
     private static UserPermissionsDetails getUserPermissionsDetails(String userId) {
         // Query for the User and related Profile information
-        User userRecord = [SELECT Id, ProfileId FROM User WHERE Id = :userId];
+        User userRecord = [SELECT Id, ProfileId FROM User WHERE Id = :userId WITH SYSTEM_MODE];
 
         // Query for the Permission Sets and Permission Set Groups assigned to the User
-        List<PermissionSetAssignment> permSetAssignments = [SELECT PermissionSet.Name, PermissionSet.IsOwnedByProfile, PermissionSet.Label FROM PermissionSetAssignment WHERE AssigneeId = :userId];
+        List<PermissionSetAssignment> permSetAssignments = [SELECT PermissionSet.Name, PermissionSet.IsOwnedByProfile, PermissionSet.Label FROM PermissionSetAssignment WHERE AssigneeId = :userId WITH SYSTEM_MODE];
 
         // Prepare the response
         UserPermissionsDetails details = new UserPermissionsDetails();
@@ -579,11 +579,11 @@ public with sharing class rflib_PermissionsExplorerController {
         
     private static Map<Id, ApexInfo> getEntityInfo(Set<Id> apexClassIds, Set<Id> apexPageIds) {
         Map<Id, ApexInfo> result = new Map<Id, ApexInfo>();
-        for (ApexClass ac : [SELECT Id, NamespacePrefix, Name FROM ApexClass WHERE Id IN :apexClassIds]) {
+        for (ApexClass ac : [SELECT Id, NamespacePrefix, Name FROM ApexClass WHERE Id IN :apexClassIds WITH SYSTEM_MODE]) {
             result.put(ac.Id, new ApexInfo(ac.NamespacePrefix, ac.Name));
         }
 
-        for (ApexPage ap : [SELECT Id, NamespacePrefix, Name FROM ApexPage WHERE Id IN :apexPageIds]) {
+        for (ApexPage ap : [SELECT Id, NamespacePrefix, Name FROM ApexPage WHERE Id IN :apexPageIds WITH SYSTEM_MODE]) {
             result.put(ap.Id, new ApexInfo(ap.NamespacePrefix, ap.Name));
         }
 

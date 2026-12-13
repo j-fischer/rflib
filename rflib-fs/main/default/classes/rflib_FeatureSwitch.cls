@@ -168,7 +168,7 @@ public without sharing class rflib_FeatureSwitch {
     private static String getProfileName(Id profileId) {
         if (CACHED_PROFILE_NAME == null) {
             // NO_PROFILE is used for a possible system user context.
-            List<Profile> profiles = [SELECT Name FROM Profile WHERE Id = :profileId];
+            List<Profile> profiles = [SELECT Name FROM Profile WHERE Id = :profileId WITH SYSTEM_MODE];
             CACHED_PROFILE_NAME = profiles.size() == 0 ?
                 NO_PROFILE :
                 profiles.get(0).Name;
@@ -201,7 +201,7 @@ public without sharing class rflib_FeatureSwitch {
 
     private static List<String> getAllDirectPublicGroupAssociationsForUser() {
         Id userId = UserInfo.getUserId();
-        List<GroupMember> groupMemberships = [SELECT GroupId, Group.DeveloperName FROM GroupMember WHERE UserOrGroupId= :userId AND Group.Type = 'Regular' ORDER BY Group.DeveloperName ASC];
+        List<GroupMember> groupMemberships = [SELECT GroupId, Group.DeveloperName FROM GroupMember WHERE UserOrGroupId= :userId AND Group.Type = 'Regular' WITH SYSTEM_MODE ORDER BY Group.DeveloperName ASC];
 
         LOGGER.debug('Group memberships=' + groupMemberships);
 

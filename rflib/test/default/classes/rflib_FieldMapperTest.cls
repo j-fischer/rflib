@@ -54,7 +54,7 @@ private class rflib_FieldMapperTest {
         };
         
         // Set up mock response for SOQL query
-        rflib_SOQL.setMock('FieldMappingRule.getRules', mappingRules);
+        rflib_SOQL.mock('FieldMappingRule.getRules').thenReturn(mappingRules);
         
         // Act
         Test.startTest();
@@ -77,7 +77,7 @@ private class rflib_FieldMapperTest {
         List<rflib_Field_Mapping_Rule__mdt> mappingRules = new List<rflib_Field_Mapping_Rule__mdt>{
             createMappingRule(TARGET_OBJECT_TYPE, 'Event_Name__c', 'Context__c', true)
         };
-        rflib_SOQL.setMock('FieldMappingRule.getRules', mappingRules);
+        rflib_SOQL.mock('FieldMappingRule.getRules').thenReturn(mappingRules);
         
         // Act & Assert
         Test.startTest();
@@ -102,7 +102,7 @@ private class rflib_FieldMapperTest {
         List<rflib_Field_Mapping_Rule__mdt> mappingRules = new List<rflib_Field_Mapping_Rule__mdt>{
             createMappingRule(INVALID_TARGET_TYPE, 'Some_Field__c', 'Context__c', true)
         };
-        rflib_SOQL.setMock('FieldMappingRule.getRules', mappingRules);
+        rflib_SOQL.mock('FieldMappingRule.getRules').thenReturn(mappingRules);
         
         // Act & Assert
         Test.startTest();
@@ -145,7 +145,7 @@ private class rflib_FieldMapperTest {
         
         // Set up mock with empty list of mapping rules
         List<rflib_Field_Mapping_Rule__mdt> mappingRules = new List<rflib_Field_Mapping_Rule__mdt>();
-        rflib_SOQL.setMock('FieldMappingRule.getRules', mappingRules);
+        rflib_SOQL.mock('FieldMappingRule.getRules').thenReturn(mappingRules);
         
         // Act
         Test.startTest();
@@ -171,7 +171,7 @@ private class rflib_FieldMapperTest {
         List<rflib_Field_Mapping_Rule__mdt> mappingRules = new List<rflib_Field_Mapping_Rule__mdt>{
             createMappingRule(TARGET_OBJECT_TYPE, 'Event_Name__c', 'NonExistentField', true)
         };
-        rflib_SOQL.setMock('FieldMappingRule.getRules', mappingRules);
+        rflib_SOQL.mock('FieldMappingRule.getRules').thenReturn(mappingRules);
         
         // Act
         Test.startTest();
@@ -195,7 +195,7 @@ private class rflib_FieldMapperTest {
         List<rflib_Field_Mapping_Rule__mdt> mappingRules = new List<rflib_Field_Mapping_Rule__mdt>{
             createMappingRule(TARGET_OBJECT_TYPE, 'Event_Name__c', 'NonExistentField + 123', false)
         };
-        rflib_SOQL.setMock('FieldMappingRule.getRules', mappingRules);
+        rflib_SOQL.mock('FieldMappingRule.getRules').thenReturn(mappingRules);
         
         // Act & Assert
         Test.startTest();
@@ -229,7 +229,7 @@ private class rflib_FieldMapperTest {
             createMappingRule(TARGET_OBJECT_TYPE, 'Occurred_On__c', 'NOW()', false), // DateTime with formula
             createMappingRule(TARGET_OBJECT_TYPE, 'Related_Record_ID__c', 'IF(Log_Level__c = "ERROR", Request_ID__c, "NO-ID")', false) // Conditional formula
         };
-        rflib_SOQL.setMock('FieldMappingRule.getRules', mappingRules);
+        rflib_SOQL.mock('FieldMappingRule.getRules').thenReturn(mappingRules);
         
         // Act
         Test.startTest();
@@ -251,13 +251,20 @@ private class rflib_FieldMapperTest {
             Log_Level__c = 'ERROR'
         );
 
+        // Mocks for one mock ID form a stack that the queries use in order, so all rules are mocked up front
+        mockRule('Account', 'NumberOfEmployees', '42');
+        mockRule('Opportunity', 'TotalOpportunityQuantity', '1.5');
+        mockRule('Opportunity', 'IsPrivate', 'Log_Level__c = "ERROR"');
+        mockRule('Opportunity', 'CloseDate', 'DATE(2026, 1, 15)');
+        mockRule('BusinessHours', 'MondayStartTime', 'TIMEVALUE("10:30:00.000")');
+
         // Act
         Test.startTest();
-        Account account = (Account) mapWithFormula(sourceLogEvent, 'Account', 'NumberOfEmployees', '42');
-        Opportunity opportunity = (Opportunity) mapWithFormula(sourceLogEvent, 'Opportunity', 'TotalOpportunityQuantity', '1.5');
-        Opportunity privateOpportunity = (Opportunity) mapWithFormula(sourceLogEvent, 'Opportunity', 'IsPrivate', 'Log_Level__c = "ERROR"');
-        Opportunity datedOpportunity = (Opportunity) mapWithFormula(sourceLogEvent, 'Opportunity', 'CloseDate', 'DATE(2026, 1, 15)');
-        BusinessHours businessHours = (BusinessHours) mapWithFormula(sourceLogEvent, 'BusinessHours', 'MondayStartTime', 'TIMEVALUE("10:30:00.000")');
+        Account account = (Account) rflib_FieldMapper.mapFields(sourceLogEvent, 'Account');
+        Opportunity opportunity = (Opportunity) rflib_FieldMapper.mapFields(sourceLogEvent, 'Opportunity');
+        Opportunity privateOpportunity = (Opportunity) rflib_FieldMapper.mapFields(sourceLogEvent, 'Opportunity');
+        Opportunity datedOpportunity = (Opportunity) rflib_FieldMapper.mapFields(sourceLogEvent, 'Opportunity');
+        BusinessHours businessHours = (BusinessHours) rflib_FieldMapper.mapFields(sourceLogEvent, 'BusinessHours');
         Test.stopTest();
 
         // Assert
@@ -302,7 +309,7 @@ private class rflib_FieldMapperTest {
     static void testMapFields_SimpleFieldCopy_IncompatibleTargetField() {
         rflib_Log_Event__e sourceLogEvent = new rflib_Log_Event__e(Context__c = 'Test Context');
 
-        rflib_SOQL.setMock('FieldMappingRule.getRules', new List<rflib_Field_Mapping_Rule__mdt>{
+        rflib_SOQL.mock('FieldMappingRule.getRules').thenReturn(new List<rflib_Field_Mapping_Rule__mdt>{
             createMappingRule(TARGET_OBJECT_TYPE, 'Occurred_On__c', 'Context__c', true)
         });
 
@@ -318,10 +325,14 @@ private class rflib_FieldMapperTest {
     }
 
     private static SObject mapWithFormula(SObject sourceObject, String targetObject, String targetField, String formula) {
-        rflib_SOQL.setMock('FieldMappingRule.getRules', new List<rflib_Field_Mapping_Rule__mdt>{
+        mockRule(targetObject, targetField, formula);
+        return rflib_FieldMapper.mapFields(sourceObject, targetObject);
+    }
+
+    private static void mockRule(String targetObject, String targetField, String formula) {
+        rflib_SOQL.mock('FieldMappingRule.getRules').thenReturn(new List<rflib_Field_Mapping_Rule__mdt>{
             createMappingRule(targetObject, targetField, formula, false)
         });
-        return rflib_FieldMapper.mapFields(sourceObject, targetObject);
     }
 
     // Helper method to create a mapping rule

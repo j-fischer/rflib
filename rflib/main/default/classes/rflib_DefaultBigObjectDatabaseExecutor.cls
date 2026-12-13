@@ -27,7 +27,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 @SuppressWarnings('PMD.ClassNamingConventions')
-public class rflib_DefaultBigObjectDatabaseExecutor implements rflib_BigObjectDatabaseExecutor {
+public inherited sharing class rflib_DefaultBigObjectDatabaseExecutor implements rflib_BigObjectDatabaseExecutor {
 
     private static final rflib_Logger LOGGER = rflib_LoggerUtil.getFactory().createLogger('rflib_DefaultBigObjectDatabaseExecutor');
     

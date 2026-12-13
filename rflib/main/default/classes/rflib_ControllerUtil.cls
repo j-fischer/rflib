@@ -31,7 +31,7 @@
   * @description Utility class for common Controller specific functions.
   */
 @SuppressWarnings('PMD.ClassNamingConventions')
-public class rflib_ControllerUtil {
+public inherited sharing class rflib_ControllerUtil {
     
     /**
      * @description Create an `AuraHandledException` for the given error message.

@@ -129,7 +129,7 @@ private class rflib_DefaultApplicationEventServiceTest {
     static void testArchiveEvents_emptyList() {
         rflib_Application_Event__c evt1 = createApplicationEvent('Test Event 1', 'Id1', 'Test Additional Details 1');
         rflib_Application_Event__c evt2 = createApplicationEvent('Test Event 2', 'Id2', 'Test Additional Details 2');
-        insert new List<rflib_Application_Event__c>{evt1, evt2};
+        insert as system new List<rflib_Application_Event__c>{evt1, evt2};
         
         rflib_DefaultApplicationEventService.BIG_OBJECT_DB_EXECUTOR = MOCK_BIG_OBJECT_DB_EXECUTOR;
         rflib_DefaultApplicationEventService service = new rflib_DefaultApplicationEventService();
@@ -137,7 +137,7 @@ private class rflib_DefaultApplicationEventServiceTest {
         service.archiveEvents(new List<rflib_Application_Event__c>());
         Test.stopTest();
 
-        List<rflib_Application_Event__c> eventRecords = [SELECT Id FROM rflib_Application_Event__c];
+        List<rflib_Application_Event__c> eventRecords = [SELECT Id FROM rflib_Application_Event__c WITH SYSTEM_MODE];
         Assert.areEqual(2, eventRecords.size());
     }
 
@@ -145,7 +145,7 @@ private class rflib_DefaultApplicationEventServiceTest {
     static void testArchiveEvents_success() {
         rflib_Application_Event__c evt1 = createApplicationEvent('Test Event 1', 'Id1', 'Test Additional Details 1');
         rflib_Application_Event__c evt2 = createApplicationEvent('Test Event 2', 'Id2', 'Test Additional Details 2');
-        insert new List<rflib_Application_Event__c>{evt1, evt2};
+        insert as system new List<rflib_Application_Event__c>{evt1, evt2};
         
         rflib_DefaultApplicationEventService.BIG_OBJECT_DB_EXECUTOR = MOCK_BIG_OBJECT_DB_EXECUTOR;
         rflib_DefaultApplicationEventService service = new rflib_DefaultApplicationEventService();
@@ -153,7 +153,7 @@ private class rflib_DefaultApplicationEventServiceTest {
         service.archiveEvents(new List<rflib_Application_Event__c>{evt1, evt2});
         Test.stopTest();
 
-        List<rflib_Application_Event__c> eventRecords = [SELECT Id FROM rflib_Application_Event__c];
+        List<rflib_Application_Event__c> eventRecords = [SELECT Id FROM rflib_Application_Event__c WITH SYSTEM_MODE];
         Assert.areEqual(0, eventRecords.size());
         
         List<rflib_Application_Event_Archive__b> archiveRecords = (List<rflib_Application_Event_Archive__b>) MOCK_BIG_OBJECT_DB_EXECUTOR.records;

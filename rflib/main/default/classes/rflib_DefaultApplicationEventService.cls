@@ -129,7 +129,7 @@ public inherited sharing class rflib_DefaultApplicationEventService implements r
         }
 
         BIG_OBJECT_DB_EXECUTOR.insertImmediate(archivedRecords); //Consider adding a insertImmediateAndDelete(Map<SOBJECT, SOBJECT>) with keys being the records to insert and values being the records to delete
-        delete events;
+        delete as system events;
     }
 
     private rflib_Application_Event_Archive__b convert(rflib_Application_Event__c evt) {
@@ -175,6 +175,7 @@ public inherited sharing class rflib_DefaultApplicationEventService implements r
                 SELECT Occurred_On__c, Event_Name__c, Created_By_ID__c, Related_Record_ID__c 
                 FROM rflib_Application_Event_Archive__b
                 WHERE Occurred_On__c > :startDate
+                WITH SYSTEM_MODE
                 LIMIT :QUERY_RECORD_LIMIT
             ];
         }

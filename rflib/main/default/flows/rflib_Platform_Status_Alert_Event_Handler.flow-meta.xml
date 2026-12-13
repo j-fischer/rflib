@@ -18,7 +18,7 @@
         <nameSegment>rflib_PlatformStatusAlertEventAdapter</nameSegment>
         <offset>0</offset>
     </actionCalls>
-    <apiVersion>65.0</apiVersion>
+    <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <description>Flow to execute when Salesforce publishes a Platform Status Alert Event. A Flow is used instead of an Apex trigger because no test can make Salesforce publish this event, so a trigger would ship without any code coverage.</description>
     <environments>Default</environments>

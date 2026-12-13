@@ -33,7 +33,7 @@
  *              for mocking production endpoints. 
  */ 
 @SuppressWarnings('PMD.ClassNamingConventions')
-public class rflib_HttpEndpointMocker {
+public inherited sharing class rflib_HttpEndpointMocker {
 
     private static final rflib_Logger LOGGER = rflib_LoggerUtil.getFactory().createBatchedLogger('rflib_HttpEndpointMocker');
 

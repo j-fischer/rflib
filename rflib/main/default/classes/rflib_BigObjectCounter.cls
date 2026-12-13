@@ -168,7 +168,7 @@ public with sharing class rflib_BigObjectCounter implements Database.Batchable<S
         SObject record = this.getOrCreateTargetRecord();
         record.put(targetCounterFieldApiName, currentCount);
         
-        Database.upsert(record);
+        Database.upsert(record, true, AccessLevel.SYSTEM_MODE);
         LOGGER.info('Updated count for {0}: {1}', new Object[] { bigObjectType, currentCount });
     }
     

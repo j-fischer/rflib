@@ -45,7 +45,7 @@ private class rflib_ApplicationEventArchiverTest {
             createEvent(TODAY.addDays(-29), 'Event2')
         };
 
-        rflib_SOQL.setMock(QUERY_MOCK_ID, events);
+        rflib_SOQL.mock(QUERY_MOCK_ID).thenReturn(events);
 
         // WHEN
         Test.startTest();
@@ -53,8 +53,13 @@ private class rflib_ApplicationEventArchiverTest {
         Test.stopTest();
 
         // THEN
-        System.assertEquals(2, events.size(), 'Expected all events to be processed');
-        System.assertEquals(events, mockService.capturedEvents, 'Events should be captured by mock service');
+        System.assertEquals(2, mockService.capturedEvents.size(), 'Expected all events to be processed');
+        // The SOQL mock returns copies of the records with an Id added, so the fields are compared instead of the records
+        for (Integer i = 0; i < events.size(); i++) {
+            System.assertEquals(events[i].Event_Name__c, mockService.capturedEvents[i].Event_Name__c, 'Event name should be captured by mock service');
+            System.assertEquals(events[i].Occurred_On__c, mockService.capturedEvents[i].Occurred_On__c, 'Occurred on should be captured by mock service');
+            System.assertEquals(events[i].Additional_Details__c, mockService.capturedEvents[i].Additional_Details__c, 'Details should be captured by mock service');
+        }
     }
 
     @IsTest
@@ -64,7 +69,7 @@ private class rflib_ApplicationEventArchiverTest {
         rflib_ApplicationEventArchiver.APPLICATION_EVENT_SERVICE = mockService;
         rflib_ApplicationEventArchiver.TODAY = TODAY;
 
-        rflib_SOQL.setMock(QUERY_MOCK_ID, new List<rflib_Application_Event__c>());
+        rflib_SOQL.mock(QUERY_MOCK_ID).thenReturn(new List<rflib_Application_Event__c>());
 
         // WHEN
         Test.startTest();
@@ -90,9 +95,9 @@ private class rflib_ApplicationEventArchiverTest {
             createEvent(TODAY.addDays(-3), 'Event2')
         };
 
-        insert events;
+        insert as system events;
 
-        Assert.areEqual(2, [SELECT Id FROM rflib_Application_Event__c].size(), 'Should have 2 events');
+        Assert.areEqual(2, [SELECT Id FROM rflib_Application_Event__c WITH SYSTEM_MODE].size(), 'Should have 2 events');
 
         // WHEN
         Test.startTest();
@@ -118,7 +123,7 @@ private class rflib_ApplicationEventArchiverTest {
             createEvent(TODAY.addDays(-29), 'Event2')
         };
 
-        insert events;
+        insert as system events;
 
         // WHEN
         Test.startTest();
@@ -142,7 +147,7 @@ private class rflib_ApplicationEventArchiverTest {
             createEvent(TODAY.addDays(-31), 'Event1')
         };
 
-        rflib_SOQL.setMock('rflib_ApplicationEventArchiver.execute', events);
+        rflib_SOQL.mock('rflib_ApplicationEventArchiver.execute').thenReturn(events);
 
         // WHEN
         Test.startTest();

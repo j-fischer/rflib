@@ -34,6 +34,6 @@ public with sharing class rflib_UserProfileResolverController {
     @AuraEnabled
     public static User getUserByUserId(Id userId) {
         rflib_LoggerUtil.logInternal(LOGGER, 'getUserByUserId({0}) invoked', new Object[]{userId});
-        return [SELECT Profile.Name FROM User WHERE Id = :userId];
+        return [SELECT Profile.Name FROM User WHERE Id = :userId WITH SYSTEM_MODE];
     }
 }

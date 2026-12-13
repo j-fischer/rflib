@@ -54,6 +54,38 @@ private class rflib_EventBusPublisherTest {
         Assert.isTrue(sr[1].isSuccess());
     }
 
+    @IsTest
+    static void testPublish_UserWithoutCreatePermission() {
+        User minimumAccessUser = createMinimumAccessUser();
+        rflib_Application_Event_Occurred_Event__e evt = createEvent(1);
+
+        Database.SaveResult sr;
+        Test.startTest();
+        System.runAs(minimumAccessUser) {
+            sr = new rflib_EventBusPublisher().publish(evt);
+        }
+        Test.stopTest();
+
+        Assert.isTrue(sr.isSuccess(), 'Publishing must not require Create permission on the event: ' + sr.getErrors());
+    }
+
+    private static User createMinimumAccessUser() {
+        Profile minimumAccessProfile = [SELECT Id FROM Profile WHERE Name = 'Minimum Access - Salesforce' WITH SYSTEM_MODE LIMIT 1];
+        User minimumAccessUser = new User(
+            Alias = 'minimum',
+            Email = 'minimum.access@example.com',
+            EmailEncodingKey = 'UTF-8',
+            LastName = 'Minimum Access',
+            LanguageLocaleKey = 'en_US',
+            LocaleSidKey = 'en_US',
+            ProfileId = minimumAccessProfile.Id,
+            TimeZoneSidKey = 'America/Los_Angeles',
+            Username = 'minimum.access' + Datetime.now().getTime() + '@example.com'
+        );
+        insert as system minimumAccessUser;
+        return minimumAccessUser;
+    }
+
     private static rflib_Application_Event_Occurred_Event__e createEvent(Integer index) {
         return new rflib_Application_Event_Occurred_Event__e(
             Event_Name__c = 'Test Event ' + index, 

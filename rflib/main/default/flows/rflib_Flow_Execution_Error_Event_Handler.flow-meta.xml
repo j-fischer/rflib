@@ -18,7 +18,7 @@
         <nameSegment>rflib_FlowExecutionErrorEventAdapter</nameSegment>
         <offset>0</offset>
     </actionCalls>
-    <apiVersion>65.0</apiVersion>
+    <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <description>Flow to execute when Salesforce publishes a Flow Execution Error Event. Salesforce does not allow Apex triggers on this event, so this Flow is the subscriber that hands the event to the RFLIB adapter.</description>
     <environments>Default</environments>

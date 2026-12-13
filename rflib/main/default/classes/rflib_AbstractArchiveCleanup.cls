@@ -27,7 +27,7 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 @SuppressWarnings('PMD.ClassNamingConventions')
-public abstract class rflib_AbstractArchiveCleanup {
+public abstract inherited sharing class rflib_AbstractArchiveCleanup {
     
     @TestVisible
     protected rflib_DmlExecutor dmlExecutor = new rflib_DatabaseDmlExecutor();

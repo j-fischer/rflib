@@ -26,8 +26,13 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
+/**
+ * This class stays at API version 66.0. From API 67.0 on, EventBus.publish() runs in user mode and fails
+ * for users without Create permission on the event, and it has no AccessLevel parameter to run in system
+ * mode. RFLIB publishes log and retryable action events for every user, so it must not require that permission.
+ */
 @SuppressWarnings('PMD.ClassNamingConventions')
-public class rflib_EventBusPublisher implements rflib_EventPublisher {
+public inherited sharing class rflib_EventBusPublisher implements rflib_EventPublisher {
 
     private static final rflib_Logger LOGGER = rflib_LoggerUtil.getFactory().createLogger('rflib_EventBusPublisher');
 
