@@ -31,7 +31,7 @@
  * @group Logger
  * @description System.Finalizer implementation to log the result of the parent transaction and to publish any logs if needed.
  */ 
-public class rflib_DefaultLogFinalizer implements rflib_LogFinalizer {
+public inherited sharing class rflib_DefaultLogFinalizer implements rflib_LogFinalizer {
     
     private rflib_Logger logger;
     

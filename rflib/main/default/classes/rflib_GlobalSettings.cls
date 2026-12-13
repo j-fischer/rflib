@@ -32,7 +32,7 @@
  * @description Provides values for any rflib related global settings.
  */ 
 @SuppressWarnings('PMD.ClassNamingConventions')
-public class rflib_GlobalSettings {
+public inherited sharing class rflib_GlobalSettings {
 
     @TestVisible
     private static final Integer APPLICATION_EVENT_RETAIN_X_DAYS_DEFAULT_VALUE = 45;

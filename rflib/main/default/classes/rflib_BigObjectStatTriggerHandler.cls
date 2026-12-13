@@ -26,7 +26,7 @@
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  */
-public class rflib_BigObjectStatTriggerHandler {
+public inherited sharing class rflib_BigObjectStatTriggerHandler {
     private static final rflib_Logger LOGGER = rflib_LoggerUtil.getFactory().createLogger('rflib_BigObjectStatTriggerHandler');
 
     @TestVisible

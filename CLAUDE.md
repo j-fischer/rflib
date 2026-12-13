@@ -134,7 +134,7 @@ Feature flags stored as `rflib_Feature_Switch__mdt` Custom Metadata records. Sup
 - **Do not use git commands** unless explicitly instructed.
 - **Code coverage must stay above 90%** for all Apex classes.
 - **LWC Jest tests** live in `__tests__/` subdirectories alongside component files.
-- **Source API version**: 65.0 (defined in `sfdx-project.json`).
+- **Source API version**: 68.0 (defined in `sfdx-project.json`). From API 67.0 on, Apex DML and SOQL run in user mode by default and classes without a sharing keyword enforce sharing, so give every query and DML an explicit access mode (`WITH SYSTEM_MODE` / `WITH USER_MODE`, `as system` / `as user`, `AccessLevel`) and every class a sharing keyword. `rflib_EventBusPublisher` stays at API 66.0: from 67.0 on, `EventBus.publish()` requires Create on the event and has no access-level parameter, and RFLIB publishes for every user.
 - **@TestVisible**: Annotation can only be used on private members (static included), not ever on any methods.
 - **Ops Center controllers enforce the caller's permissions on the server.** Hiding a control in the LWC is not access control: any holder of `rflib_Ops_Center_Access` can call the Aura methods directly. Check object access with a describe call and write with `AccessLevel.USER_MODE`; where the platform has no permission to check (e.g. scheduling Apex), restrict to an allow-list such as the `Ops_Center_Schedulable_Classes` Global Setting.
 - Pre-commit hooks run Prettier, ESLint, and CSpell via Husky + lint-staged — run `npm run prettier` before committing if formatting issues appear.

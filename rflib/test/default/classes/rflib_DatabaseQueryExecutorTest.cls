@@ -17,7 +17,7 @@ private class rflib_DatabaseQueryExecutorTest {
         
         Test.startTest();
         System.assertEquals(
-            [SELECT Id FROM rflib_Application_Event__c ORDER BY CreatedDate DESC LIMIT 200], 
+            [SELECT Id FROM rflib_Application_Event__c WITH SYSTEM_MODE ORDER BY CreatedDate DESC LIMIT 200], 
             new rflib_DatabaseQueryExecutor().query(query)
         );
         Test.stopTest();
@@ -35,7 +35,7 @@ private class rflib_DatabaseQueryExecutorTest {
                 Created_By_ID__c = UserInfo.getUserId()
             ));
         }
-        insert events;
+        insert as system events;
         
         String query = 'SELECT Id FROM rflib_Application_Event__c ORDER BY CreatedDate DESC';
         

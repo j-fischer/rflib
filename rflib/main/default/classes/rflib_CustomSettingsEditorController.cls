@@ -119,7 +119,7 @@ public with sharing class rflib_CustomSettingsEditorController {
             query += String.join(fieldNames, ', ') + ' FROM ' + customSettingsApiName;
 
             rflib_LoggerUtil.logInternal(LOGGER, 'Executing query: {0}', new List<Object>{ query });
-            List<SObject> customSettingRecords = Database.query(query);
+            List<SObject> customSettingRecords = Database.query(query, AccessLevel.SYSTEM_MODE);
 
             // Create wrappers for each custom setting record
             List<CustomSettingWrapper> wrapperList = new List<CustomSettingWrapper>();
@@ -260,7 +260,7 @@ public with sharing class rflib_CustomSettingsEditorController {
     }
 
     private static Map<Id, Profile> getProfileMap() {
-        return new Map<Id, Profile>([SELECT Id, Name FROM Profile]);
+        return new Map<Id, Profile>([SELECT Id, Name FROM Profile WITH SYSTEM_MODE]);
     }
 
     private static Object createInstance(String customSettingsApiName) {

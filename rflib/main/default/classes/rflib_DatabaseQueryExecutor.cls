@@ -35,15 +35,15 @@
 public inherited sharing class rflib_DatabaseQueryExecutor implements rflib_QueryExecutor {
     
     public Integer countQuery(String query) {
-        return Database.countQuery(query);
+        return Database.countQuery(query, AccessLevel.SYSTEM_MODE);
     }
 
     public List<SObject> query(String query) {
-        return Database.query(query);
+        return Database.query(query, AccessLevel.SYSTEM_MODE);
     }
 
     public rflib_DatabaseCursorQueryResult fetch(String query, Integer position, Integer count) {
-        Database.Cursor cursor = Database.getCursor(query);
+        Database.Cursor cursor = Database.getCursor(query, AccessLevel.SYSTEM_MODE);
         Integer numTotalRecords = cursor.getNumRecords();
         
         List<SObject> result = cursor.fetch(position, Math.min(count, numTotalRecords - position));

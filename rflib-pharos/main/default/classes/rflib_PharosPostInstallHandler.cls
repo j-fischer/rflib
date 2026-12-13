@@ -67,7 +67,7 @@
         
         // Insert all new settings
         if (!settingsToInsert.isEmpty()) {
-            insert settingsToInsert;
+            insert as system settingsToInsert;
         }
     }
     

@@ -38,7 +38,7 @@
  *              is a constant owned by the publisher, not a per-event decision.
  */ 
 @SuppressWarnings('PMD.ClassNamingConventions')
-public class rflib_DiagnosticEvent {
+public inherited sharing class rflib_DiagnosticEvent {
 
     /**
      * @description The API name of the platform event this diagnostic originated from. Reported as the

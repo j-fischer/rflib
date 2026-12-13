@@ -46,8 +46,8 @@ public with sharing class rflib_UserPermAssignmentController {
 
     private static List<UserPermissionAssignmentInfo> getUserPermissionAssignmentInfo(Set<Id> assignedUserIds, Boolean shouldBeAssigned) {
         List<User> userRecords = shouldBeAssigned
-            ? [SELECT Name, Email, Phone, Profile.Name FROM User WHERE IsActive = TRUE AND Id IN :assignedUserIds ORDER BY Name]
-            : [SELECT Name, Email, Phone, Profile.Name FROM User WHERE IsActive = TRUE AND Id NOT IN :assignedUserIds ORDER BY Name];
+            ? [SELECT Name, Email, Phone, Profile.Name FROM User WHERE IsActive = TRUE AND Id IN :assignedUserIds WITH SYSTEM_MODE ORDER BY Name]
+            : [SELECT Name, Email, Phone, Profile.Name FROM User WHERE IsActive = TRUE AND Id NOT IN :assignedUserIds WITH SYSTEM_MODE ORDER BY Name];
 
         rflib_LoggerUtil.logInternal(LOGGER, 'userRecords=' + userRecords);
 
@@ -65,7 +65,7 @@ public with sharing class rflib_UserPermAssignmentController {
     }
     
     private static Set<Id> getAssignedUserIds(String permSetApiName) {
-        List<PermissionSetAssignment> permSetAssignments = [SELECT Id, AssigneeId FROM PermissionSetAssignment WHERE PermissionSet.Name = :permSetApiName];
+        List<PermissionSetAssignment> permSetAssignments = [SELECT Id, AssigneeId FROM PermissionSetAssignment WHERE PermissionSet.Name = :permSetApiName WITH SYSTEM_MODE];
         rflib_LoggerUtil.logInternal(LOGGER, 'permSetAssignments=' + permSetAssignments);
         
         Set<Id> result = new Set<Id>();
