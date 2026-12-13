@@ -49,6 +49,7 @@ private class rflib_SaveAppEventOccurrenceActionTest {
         List<rflib_Application_Event__c> savedEvents = [
             SELECT Id, Event_Name__c, Related_Record_ID__c, Additional_Details__c, Created_By_ID__c
             FROM rflib_Application_Event__c
+            WITH SYSTEM_MODE
         ];
         
         Assert.areEqual(1, savedEvents.size(), 'Expected one event to be saved');
@@ -94,6 +95,7 @@ private class rflib_SaveAppEventOccurrenceActionTest {
         List<rflib_Application_Event__c> savedEvents = [
             SELECT Id, Event_Name__c, Related_Record_ID__c, Additional_Details__c, Created_By_ID__c
             FROM rflib_Application_Event__c
+            WITH SYSTEM_MODE
         ];
 
         Assert.areEqual(1, savedEvents.size(), 'Expected one event to be saved');
@@ -139,6 +141,7 @@ private class rflib_SaveAppEventOccurrenceActionTest {
         List<rflib_Application_Event__c> savedEvents = [
             SELECT Id, Event_Name__c, Related_Record_ID__c, Additional_Details__c, Created_By_ID__c
             FROM rflib_Application_Event__c
+            WITH SYSTEM_MODE
         ];
 
         Assert.areEqual(1, savedEvents.size(), 'Expected one event to be saved');
@@ -195,6 +198,7 @@ private class rflib_SaveAppEventOccurrenceActionTest {
         List<rflib_Application_Event__c> savedEvents = [
             SELECT Id, Additional_Details__c
             FROM rflib_Application_Event__c
+            WITH SYSTEM_MODE
         ];
         
         Assert.areEqual(1, savedEvents.size(), 'Expected one event to be saved');

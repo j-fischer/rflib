@@ -95,9 +95,9 @@ private class rflib_ApplicationEventArchiverTest {
             createEvent(TODAY.addDays(-3), 'Event2')
         };
 
-        insert events;
+        insert as system events;
 
-        Assert.areEqual(2, [SELECT Id FROM rflib_Application_Event__c].size(), 'Should have 2 events');
+        Assert.areEqual(2, [SELECT Id FROM rflib_Application_Event__c WITH SYSTEM_MODE].size(), 'Should have 2 events');
 
         // WHEN
         Test.startTest();
@@ -123,7 +123,7 @@ private class rflib_ApplicationEventArchiverTest {
             createEvent(TODAY.addDays(-29), 'Event2')
         };
 
-        insert events;
+        insert as system events;
 
         // WHEN
         Test.startTest();

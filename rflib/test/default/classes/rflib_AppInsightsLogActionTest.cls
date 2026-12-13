@@ -414,6 +414,7 @@ private class rflib_AppInsightsLogActionTest {
             SELECT Additional_Details__c
             FROM rflib_Application_Event__c
             WHERE Event_Name__c = :FAILURE_EVENT
+            WITH SYSTEM_MODE
         ];
         Assert.areEqual(
             1,
@@ -453,7 +454,7 @@ private class rflib_AppInsightsLogActionTest {
     }
 
     private static Integer failureEventCount() {
-        return [SELECT COUNT() FROM rflib_Application_Event__c WHERE Event_Name__c = :FAILURE_EVENT];
+        return [SELECT COUNT() FROM rflib_Application_Event__c WHERE Event_Name__c = :FAILURE_EVENT WITH SYSTEM_MODE];
     }
 
     // The App Insights wire format is newline-delimited JSON (one Message envelope per line).
