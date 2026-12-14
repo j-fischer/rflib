@@ -81,6 +81,7 @@ public inherited sharing class rflib_FieldMapper {
                     .with(rflib_Field_Mapping_Rule__mdt.Simple_Field_Copy__c)
                     .whereAre(rflib_SOQL.Filter.with(rflib_Field_Mapping_Rule__mdt.Target_Object__c).equal(targetObjectType))
                     .mockId('FieldMappingRule.getRules')
+                    .systemMode()
                     .toList();
 
             LOGGER.debug('Found {0} mapping rules for target object {1}: {2}', new Object[] {

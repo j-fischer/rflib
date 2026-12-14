@@ -25,6 +25,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>rflib_LogEventViewerController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>rflib_LogMonitorController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -60,6 +64,21 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>rflib_Application_Event_Archive__b.Additional_Details__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>rflib_Application_Event__c.Additional_Details__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>rflib_Application_Event__c.Related_Record_ID__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>rflib_Big_Object_Stat__c.Record_Count__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
