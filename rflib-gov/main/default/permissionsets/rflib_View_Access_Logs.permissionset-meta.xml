@@ -4,7 +4,7 @@
         <apexClass>rflib_BigObjectQueryController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-    <description>Assign this permission set to the users who review access logs. It gives access to the RFLIB Access Log Explorer and read access to the rflib_Access_Event__b Big Object.</description>
+    <description>Assign this permission set to the users who review access logs. It gives access to the RFLIB Access Log Explorer and read access to the rflib_Access_Event__b Big Object. They also need RFLIB - Enable Client Logging.</description>
     <fieldPermissions>
         <editable>false</editable>
         <field>rflib_Access_Event__b.Additional_Details__c</field>
