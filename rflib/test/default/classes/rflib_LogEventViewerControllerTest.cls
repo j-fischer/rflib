@@ -90,5 +90,58 @@ private class rflib_LogEventViewerControllerTest {
         Test.stopTest();
     }
 
+    @IsTest
+    static void testGetApexLogsForRequestId_EscapesQuotes() {
+        // Given
+        CapturingQueryExecutor executor = new CapturingQueryExecutor();
+        rflib_LogEventViewerController.QUERY_EXECUTOR = executor;
+
+        // When
+        Test.startTest();
+        rflib_LogEventViewerController.getApexLogsForRequestId('x\' OR Id != null OR RequestIdentifier = \'y');
+        Test.stopTest();
+
+        // Then
+        System.assert(
+            executor.lastQuery.contains('WHERE RequestIdentifier = \'x\\\' OR Id != null OR RequestIdentifier = \\\'y\' '),
+            'Request ID was not escaped: ' + executor.lastQuery
+        );
+    }
+
+    @IsTest
+    static void testGetApexLogsForRequestId_BlankRequestId() {
+        // Given
+        CapturingQueryExecutor executor = new CapturingQueryExecutor();
+        rflib_LogEventViewerController.QUERY_EXECUTOR = executor;
+
+        // When
+        Test.startTest();
+        List<rflib_LogEventViewerController.ApexLogInfo> result = rflib_LogEventViewerController.getApexLogsForRequestId(' ');
+        Test.stopTest();
+
+        // Then
+        System.assertEquals(0, result.size());
+        System.assertEquals(null, executor.lastQuery, 'No query should run for a blank request ID');
+    }
+
     private class TestException extends Exception {}
+
+    private class CapturingQueryExecutor implements rflib_QueryExecutor {
+        public String lastQuery;
+
+        public Integer countQuery(String query) {
+            lastQuery = query;
+            return 0;
+        }
+
+        public List<SObject> query(String query) {
+            lastQuery = query;
+            return new List<ApexLog>();
+        }
+
+        public rflib_DatabaseCursorQueryResult fetch(String query, Integer position, Integer count) {
+            lastQuery = query;
+            return new rflib_DatabaseCursorQueryResult(new List<SObject>(), position, 0);
+        }
+    }
 }
