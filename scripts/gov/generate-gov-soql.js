@@ -84,7 +84,7 @@ function parseMethods(body) {
 
 function renderMethod(m) {
     const signature = `${qualify(m.returnType)} ${m.name}(${m.params.map(qualify).join(', ')})`;
-    const call = `inner.${m.name}(${m.args.join(', ')})`;
+    const call = `delegate.${m.name}(${m.args.join(', ')})`;
 
     if (m.name === 'toString' && m.params.length === 0) {
         return `    public override String toString() {\n        return ${call};\n    }`;
@@ -125,7 +125,7 @@ function generate() {
 @SuppressWarnings('PMD.ClassNamingConventions,PMD.ExcessivePublicCount,PMD.ExcessiveClassLength,PMD.ApexDoc,PMD.ExcessiveParameterList,PMD.NcssTypeCount')
 public inherited sharing class rflib_GovSOQL implements rflib_SOQL.Queryable {
 
-    private final rflib_SOQL.Queryable inner;
+    private final rflib_SOQL.Queryable delegate;
     private final String objectName;
 
     public static rflib_SOQL.Queryable of(SObjectType ofObject) {
@@ -136,8 +136,8 @@ public inherited sharing class rflib_GovSOQL implements rflib_SOQL.Queryable {
         return new rflib_GovSOQL(rflib_SOQL.of(ofObject), ofObject);
     }
 
-    private rflib_GovSOQL(rflib_SOQL.Queryable inner, String objectName) {
-        this.inner = inner;
+    private rflib_GovSOQL(rflib_SOQL.Queryable delegate, String objectName) {
+        this.delegate = delegate;
         this.objectName = objectName;
     }
 

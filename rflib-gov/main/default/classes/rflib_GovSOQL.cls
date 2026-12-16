@@ -39,7 +39,7 @@
 @SuppressWarnings('PMD.ClassNamingConventions,PMD.ExcessivePublicCount,PMD.ExcessiveClassLength,PMD.ApexDoc,PMD.ExcessiveParameterList,PMD.NcssTypeCount')
 public inherited sharing class rflib_GovSOQL implements rflib_SOQL.Queryable {
 
-    private final rflib_SOQL.Queryable inner;
+    private final rflib_SOQL.Queryable delegate;
     private final String objectName;
 
     public static rflib_SOQL.Queryable of(SObjectType ofObject) {
@@ -50,8 +50,8 @@ public inherited sharing class rflib_GovSOQL implements rflib_SOQL.Queryable {
         return new rflib_GovSOQL(rflib_SOQL.of(ofObject), ofObject);
     }
 
-    private rflib_GovSOQL(rflib_SOQL.Queryable inner, String objectName) {
-        this.inner = inner;
+    private rflib_GovSOQL(rflib_SOQL.Queryable delegate, String objectName) {
+        this.delegate = delegate;
         this.objectName = objectName;
     }
 
@@ -67,672 +67,672 @@ public inherited sharing class rflib_GovSOQL implements rflib_SOQL.Queryable {
     }
 
     public rflib_SOQL.Queryable with(SObjectField field) {
-        inner.with(field);
+        delegate.with(field);
         return this;
     }
 
     public rflib_SOQL.Queryable with(SObjectField field1, SObjectField field2) {
-        inner.with(field1, field2);
+        delegate.with(field1, field2);
         return this;
     }
 
     public rflib_SOQL.Queryable with(SObjectField field1, SObjectField field2, SObjectField field3) {
-        inner.with(field1, field2, field3);
+        delegate.with(field1, field2, field3);
         return this;
     }
 
     public rflib_SOQL.Queryable with(SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4) {
-        inner.with(field1, field2, field3, field4);
+        delegate.with(field1, field2, field3, field4);
         return this;
     }
 
     public rflib_SOQL.Queryable with(SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5) {
-        inner.with(field1, field2, field3, field4, field5);
+        delegate.with(field1, field2, field3, field4, field5);
         return this;
     }
 
     public rflib_SOQL.Queryable with(List<SObjectField> fields) {
-        inner.with(fields);
+        delegate.with(fields);
         return this;
     }
 
     public rflib_SOQL.Queryable with(Iterable<String> fields) {
-        inner.with(fields);
+        delegate.with(fields);
         return this;
     }
 
     public rflib_SOQL.Queryable with(String fields) {
-        inner.with(fields);
+        delegate.with(fields);
         return this;
     }
 
     public rflib_SOQL.Queryable with(SObjectField field, String alias) {
-        inner.with(field, alias);
+        delegate.with(field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable with(String relationshipName, SObjectField field) {
-        inner.with(relationshipName, field);
+        delegate.with(relationshipName, field);
         return this;
     }
 
     public rflib_SOQL.Queryable with(String relationshipName, SObjectField field1, SObjectField field2) {
-        inner.with(relationshipName, field1, field2);
+        delegate.with(relationshipName, field1, field2);
         return this;
     }
 
     public rflib_SOQL.Queryable with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3) {
-        inner.with(relationshipName, field1, field2, field3);
+        delegate.with(relationshipName, field1, field2, field3);
         return this;
     }
 
     public rflib_SOQL.Queryable with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4) {
-        inner.with(relationshipName, field1, field2, field3, field4);
+        delegate.with(relationshipName, field1, field2, field3, field4);
         return this;
     }
 
     public rflib_SOQL.Queryable with(String relationshipName, SObjectField field1, SObjectField field2, SObjectField field3, SObjectField field4, SObjectField field5) {
-        inner.with(relationshipName, field1, field2, field3, field4, field5);
+        delegate.with(relationshipName, field1, field2, field3, field4, field5);
         return this;
     }
 
     public rflib_SOQL.Queryable with(String relationshipName, Iterable<SObjectField> fields) {
-        inner.with(relationshipName, fields);
+        delegate.with(relationshipName, fields);
         return this;
     }
 
     public rflib_SOQL.Queryable with(rflib_SOQL.SubQuery subQuery) {
-        inner.with(subQuery);
+        delegate.with(subQuery);
         return this;
     }
 
     public rflib_SOQL.Queryable with(rflib_SOQL.TypeOf typeOf) {
-        inner.with(typeOf);
+        delegate.with(typeOf);
         return this;
     }
 
     public rflib_SOQL.Queryable withFieldSet(String fieldSetName) {
-        inner.withFieldSet(fieldSetName);
+        delegate.withFieldSet(fieldSetName);
         return this;
     }
 
     public rflib_SOQL.Queryable count() {
-        inner.count();
+        delegate.count();
         return this;
     }
 
     public rflib_SOQL.Queryable count(SObjectField field) {
-        inner.count(field);
+        delegate.count(field);
         return this;
     }
 
     public rflib_SOQL.Queryable count(SObjectField field, String alias) {
-        inner.count(field, alias);
+        delegate.count(field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable count(String relationshipName, SObjectField field) {
-        inner.count(relationshipName, field);
+        delegate.count(relationshipName, field);
         return this;
     }
 
     public rflib_SOQL.Queryable count(String relationshipName, SObjectField field, String alias) {
-        inner.count(relationshipName, field, alias);
+        delegate.count(relationshipName, field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable avg(SObjectField field) {
-        inner.avg(field);
+        delegate.avg(field);
         return this;
     }
 
     public rflib_SOQL.Queryable avg(SObjectField field, String alias) {
-        inner.avg(field, alias);
+        delegate.avg(field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable avg(String relationshipName, SObjectField field) {
-        inner.avg(relationshipName, field);
+        delegate.avg(relationshipName, field);
         return this;
     }
 
     public rflib_SOQL.Queryable avg(String relationshipName, SObjectField field, String alias) {
-        inner.avg(relationshipName, field, alias);
+        delegate.avg(relationshipName, field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable countDistinct(SObjectField field) {
-        inner.countDistinct(field);
+        delegate.countDistinct(field);
         return this;
     }
 
     public rflib_SOQL.Queryable countDistinct(SObjectField field, String alias) {
-        inner.countDistinct(field, alias);
+        delegate.countDistinct(field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable countDistinct(String relationshipName, SObjectField field) {
-        inner.countDistinct(relationshipName, field);
+        delegate.countDistinct(relationshipName, field);
         return this;
     }
 
     public rflib_SOQL.Queryable countDistinct(String relationshipName, SObjectField field, String alias) {
-        inner.countDistinct(relationshipName, field, alias);
+        delegate.countDistinct(relationshipName, field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable min(SObjectField field) {
-        inner.min(field);
+        delegate.min(field);
         return this;
     }
 
     public rflib_SOQL.Queryable min(SObjectField field, String alias) {
-        inner.min(field, alias);
+        delegate.min(field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable min(String relationshipName, SObjectField field) {
-        inner.min(relationshipName, field);
+        delegate.min(relationshipName, field);
         return this;
     }
 
     public rflib_SOQL.Queryable min(String relationshipName, SObjectField field, String alias) {
-        inner.min(relationshipName, field, alias);
+        delegate.min(relationshipName, field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable max(SObjectField field) {
-        inner.max(field);
+        delegate.max(field);
         return this;
     }
 
     public rflib_SOQL.Queryable max(SObjectField field, String alias) {
-        inner.max(field, alias);
+        delegate.max(field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable max(String relationshipName, SObjectField field) {
-        inner.max(relationshipName, field);
+        delegate.max(relationshipName, field);
         return this;
     }
 
     public rflib_SOQL.Queryable max(String relationshipName, SObjectField field, String alias) {
-        inner.max(relationshipName, field, alias);
+        delegate.max(relationshipName, field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable sum(SObjectField field) {
-        inner.sum(field);
+        delegate.sum(field);
         return this;
     }
 
     public rflib_SOQL.Queryable sum(SObjectField field, String alias) {
-        inner.sum(field, alias);
+        delegate.sum(field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable sum(String relationshipName, SObjectField field) {
-        inner.sum(relationshipName, field);
+        delegate.sum(relationshipName, field);
         return this;
     }
 
     public rflib_SOQL.Queryable sum(String relationshipName, SObjectField field, String alias) {
-        inner.sum(relationshipName, field, alias);
+        delegate.sum(relationshipName, field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable grouping(SObjectField field, String alias) {
-        inner.grouping(field, alias);
+        delegate.grouping(field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable toLabel(SObjectField field) {
-        inner.toLabel(field);
+        delegate.toLabel(field);
         return this;
     }
 
     public rflib_SOQL.Queryable toLabel(SObjectField field, String alias) {
-        inner.toLabel(field, alias);
+        delegate.toLabel(field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable toLabel(String field) {
-        inner.toLabel(field);
+        delegate.toLabel(field);
         return this;
     }
 
     public rflib_SOQL.Queryable toLabel(String field, String alias) {
-        inner.toLabel(field, alias);
+        delegate.toLabel(field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable toLabel(Iterable<String> fields) {
-        inner.toLabel(fields);
+        delegate.toLabel(fields);
         return this;
     }
 
     public rflib_SOQL.Queryable format(SObjectField field) {
-        inner.format(field);
+        delegate.format(field);
         return this;
     }
 
     public rflib_SOQL.Queryable format(SObjectField field, String alias) {
-        inner.format(field, alias);
+        delegate.format(field, alias);
         return this;
     }
 
     public rflib_SOQL.Queryable delegatedScope() {
-        inner.delegatedScope();
+        delegate.delegatedScope();
         return this;
     }
 
     public rflib_SOQL.Queryable mineScope() {
-        inner.mineScope();
+        delegate.mineScope();
         return this;
     }
 
     public rflib_SOQL.Queryable mineAndMyGroupsScope() {
-        inner.mineAndMyGroupsScope();
+        delegate.mineAndMyGroupsScope();
         return this;
     }
 
     public rflib_SOQL.Queryable myTerritoryScope() {
-        inner.myTerritoryScope();
+        delegate.myTerritoryScope();
         return this;
     }
 
     public rflib_SOQL.Queryable myTeamTerritoryScope() {
-        inner.myTeamTerritoryScope();
+        delegate.myTeamTerritoryScope();
         return this;
     }
 
     public rflib_SOQL.Queryable teamScope() {
-        inner.teamScope();
+        delegate.teamScope();
         return this;
     }
 
     public rflib_SOQL.Queryable whereAre(rflib_SOQL.FilterGroup filterGroup) {
-        inner.whereAre(filterGroup);
+        delegate.whereAre(filterGroup);
         return this;
     }
 
     public rflib_SOQL.Queryable whereAre(rflib_SOQL.Filter filter) {
-        inner.whereAre(filter);
+        delegate.whereAre(filter);
         return this;
     }
 
     public rflib_SOQL.Queryable whereAre(String conditions) {
-        inner.whereAre(conditions);
+        delegate.whereAre(conditions);
         return this;
     }
 
     public rflib_SOQL.Queryable conditionLogic(String order) {
-        inner.conditionLogic(order);
+        delegate.conditionLogic(order);
         return this;
     }
 
     public rflib_SOQL.Queryable anyConditionMatching() {
-        inner.anyConditionMatching();
+        delegate.anyConditionMatching();
         return this;
     }
 
     public rflib_SOQL.Queryable byId(SObject record) {
-        inner.byId(record);
+        delegate.byId(record);
         return this;
     }
 
     public rflib_SOQL.Queryable byId(Id recordId) {
-        inner.byId(recordId);
+        delegate.byId(recordId);
         return this;
     }
 
     public rflib_SOQL.Queryable byIds(Iterable<Id> recordIds) {
-        inner.byIds(recordIds);
+        delegate.byIds(recordIds);
         return this;
     }
 
     public rflib_SOQL.Queryable byIds(List<SObject> records) {
-        inner.byIds(records);
+        delegate.byIds(records);
         return this;
     }
 
     public rflib_SOQL.Queryable byRecordType(String recordTypeDeveloperName) {
-        inner.byRecordType(recordTypeDeveloperName);
+        delegate.byRecordType(recordTypeDeveloperName);
         return this;
     }
 
     public rflib_SOQL.Queryable groupBy(SObjectField field) {
-        inner.groupBy(field);
+        delegate.groupBy(field);
         return this;
     }
 
     public rflib_SOQL.Queryable groupBy(String field) {
-        inner.groupBy(field);
+        delegate.groupBy(field);
         return this;
     }
 
     public rflib_SOQL.Queryable groupBy(String relationshipName, SObjectField field) {
-        inner.groupBy(relationshipName, field);
+        delegate.groupBy(relationshipName, field);
         return this;
     }
 
     public rflib_SOQL.Queryable groupByRollup(SObjectField field) {
-        inner.groupByRollup(field);
+        delegate.groupByRollup(field);
         return this;
     }
 
     public rflib_SOQL.Queryable groupByRollup(String relationshipName, SObjectField field) {
-        inner.groupByRollup(relationshipName, field);
+        delegate.groupByRollup(relationshipName, field);
         return this;
     }
 
     public rflib_SOQL.Queryable groupByCube(SObjectField field) {
-        inner.groupByCube(field);
+        delegate.groupByCube(field);
         return this;
     }
 
     public rflib_SOQL.Queryable groupByCube(String relationshipName, SObjectField field) {
-        inner.groupByCube(relationshipName, field);
+        delegate.groupByCube(relationshipName, field);
         return this;
     }
 
     public rflib_SOQL.Queryable have(rflib_SOQL.HavingFilterGroup havingFilterGroup) {
-        inner.have(havingFilterGroup);
+        delegate.have(havingFilterGroup);
         return this;
     }
 
     public rflib_SOQL.Queryable have(rflib_SOQL.HavingFilter havingFilter) {
-        inner.have(havingFilter);
+        delegate.have(havingFilter);
         return this;
     }
 
     public rflib_SOQL.Queryable have(String havingConditions) {
-        inner.have(havingConditions);
+        delegate.have(havingConditions);
         return this;
     }
 
     public rflib_SOQL.Queryable havingConditionLogic(String havingConditionsOrder) {
-        inner.havingConditionLogic(havingConditionsOrder);
+        delegate.havingConditionLogic(havingConditionsOrder);
         return this;
     }
 
     public rflib_SOQL.Queryable anyHavingConditionMatching() {
-        inner.anyHavingConditionMatching();
+        delegate.anyHavingConditionMatching();
         return this;
     }
 
     public rflib_SOQL.Queryable withDataCategory(rflib_SOQL.DataCategoryFilter dataCategoryFilter) {
-        inner.withDataCategory(dataCategoryFilter);
+        delegate.withDataCategory(dataCategoryFilter);
         return this;
     }
 
     public rflib_SOQL.Queryable orderBy(SObjectField field) {
-        inner.orderBy(field);
+        delegate.orderBy(field);
         return this;
     }
 
     public rflib_SOQL.Queryable orderBy(String field) {
-        inner.orderBy(field);
+        delegate.orderBy(field);
         return this;
     }
 
     public rflib_SOQL.Queryable orderBy(String field, String direction) {
-        inner.orderBy(field, direction);
+        delegate.orderBy(field, direction);
         return this;
     }
 
     public rflib_SOQL.Queryable orderBy(String relationshipName, SObjectField field) {
-        inner.orderBy(relationshipName, field);
+        delegate.orderBy(relationshipName, field);
         return this;
     }
 
     public rflib_SOQL.Queryable orderByCount(SObjectField field) {
-        inner.orderByCount(field);
+        delegate.orderByCount(field);
         return this;
     }
 
     public rflib_SOQL.Queryable orderBy(rflib_SOQL.Distance distance) {
-        inner.orderBy(distance);
+        delegate.orderBy(distance);
         return this;
     }
 
     public rflib_SOQL.Queryable sortDesc() {
-        inner.sortDesc();
+        delegate.sortDesc();
         return this;
     }
 
     public rflib_SOQL.Queryable sort(String direction) {
-        inner.sort(direction);
+        delegate.sort(direction);
         return this;
     }
 
     public rflib_SOQL.Queryable nullsLast() {
-        inner.nullsLast();
+        delegate.nullsLast();
         return this;
     }
 
     public rflib_SOQL.Queryable nullsOrder(String nullsOrder) {
-        inner.nullsOrder(nullsOrder);
+        delegate.nullsOrder(nullsOrder);
         return this;
     }
 
     public rflib_SOQL.Queryable setLimit(Integer amount) {
-        inner.setLimit(amount);
+        delegate.setLimit(amount);
         return this;
     }
 
     public rflib_SOQL.Queryable offset(Integer startingRow) {
-        inner.offset(startingRow);
+        delegate.offset(startingRow);
         return this;
     }
 
     public rflib_SOQL.Queryable forReference() {
-        inner.forReference();
+        delegate.forReference();
         return this;
     }
 
     public rflib_SOQL.Queryable forView() {
-        inner.forView();
+        delegate.forView();
         return this;
     }
 
     public rflib_SOQL.Queryable forUpdate() {
-        inner.forUpdate();
+        delegate.forUpdate();
         return this;
     }
 
     public rflib_SOQL.Queryable allRows() {
-        inner.allRows();
+        delegate.allRows();
         return this;
     }
 
     public rflib_SOQL.Queryable userMode() {
-        inner.userMode();
+        delegate.userMode();
         return this;
     }
 
     public rflib_SOQL.Queryable systemMode() {
-        inner.systemMode();
+        delegate.systemMode();
         return this;
     }
 
     public rflib_SOQL.Queryable stripInaccessible() {
-        inner.stripInaccessible();
+        delegate.stripInaccessible();
         return this;
     }
 
     public rflib_SOQL.Queryable stripInaccessible(AccessType accessType) {
-        inner.stripInaccessible(accessType);
+        delegate.stripInaccessible(accessType);
         return this;
     }
 
     public rflib_SOQL.Queryable withSharing() {
-        inner.withSharing();
+        delegate.withSharing();
         return this;
     }
 
     public rflib_SOQL.Queryable withoutSharing() {
-        inner.withoutSharing();
+        delegate.withoutSharing();
         return this;
     }
 
     public rflib_SOQL.Queryable mockId(String queryIdentifier) {
-        inner.mockId(queryIdentifier);
+        delegate.mockId(queryIdentifier);
         return this;
     }
 
     public rflib_SOQL.Queryable preview() {
-        inner.preview();
+        delegate.preview();
         return this;
     }
 
     public SObject toObject() {
-        SObject result = inner.toObject();
+        SObject result = delegate.toObject();
         rflib_SOQLAuditor.audit(objectName, result == null ? null : new List<SObject>{ result });
         return result;
     }
 
     public List<SObject> toList() {
-        List<SObject> result = inner.toList();
+        List<SObject> result = delegate.toList();
         rflib_SOQLAuditor.audit(objectName, result);
         return result;
     }
 
     public Integer toInteger() {
-        return inner.toInteger();
+        return delegate.toInteger();
     }
 
     public Database.QueryLocator toQueryLocator() {
-        return inner.toQueryLocator();
+        return delegate.toQueryLocator();
     }
 
     public Database.Cursor toCursor() {
-        return inner.toCursor();
+        return delegate.toCursor();
     }
 
     public Database.PaginationCursor toPaginationCursor() {
-        return inner.toPaginationCursor();
+        return delegate.toPaginationCursor();
     }
 
     public Boolean doExist() {
-        return inner.doExist();
+        return delegate.doExist();
     }
 
     public List<AggregateResult> toAggregated() {
-        return inner.toAggregated();
+        return delegate.toAggregated();
     }
 
     public List<rflib_SOQL.AggregateResultProxy> toAggregatedProxy() {
-        return inner.toAggregatedProxy();
+        return delegate.toAggregatedProxy();
     }
 
     public override String toString() {
-        return inner.toString();
+        return delegate.toString();
     }
 
     public Id toId() {
-        Id result = inner.toId();
+        Id result = delegate.toId();
         rflib_SOQLAuditor.audit(objectName, result == null ? null : new Set<Id>{ result });
         return result;
     }
 
     public Set<Id> toIds() {
-        Set<Id> result = inner.toIds();
+        Set<Id> result = delegate.toIds();
         rflib_SOQLAuditor.audit(objectName, result);
         return result;
     }
 
     public Set<Id> toIdsOf(SObjectField field) {
-        return inner.toIdsOf(field);
+        return delegate.toIdsOf(field);
     }
 
     public Set<Id> toIdsOf(String relationshipName, SObjectField targetKeyField) {
-        return inner.toIdsOf(relationshipName, targetKeyField);
+        return delegate.toIdsOf(relationshipName, targetKeyField);
     }
 
     public Object toValueOf(SObjectField fieldToExtract) {
-        return inner.toValueOf(fieldToExtract);
+        return delegate.toValueOf(fieldToExtract);
     }
 
     public Set<String> toValuesOf(SObjectField fieldToExtract) {
-        return inner.toValuesOf(fieldToExtract);
+        return delegate.toValuesOf(fieldToExtract);
     }
 
     public Set<String> toValuesOf(String relationshipName, SObjectField targetKeyField) {
-        return inner.toValuesOf(relationshipName, targetKeyField);
+        return delegate.toValuesOf(relationshipName, targetKeyField);
     }
 
     public Map<Id, SObject> toMap() {
-        Map<Id, SObject> result = inner.toMap();
+        Map<Id, SObject> result = delegate.toMap();
         rflib_SOQLAuditor.audit(objectName, result?.values());
         return result;
     }
 
     public Map<Id, SObject> toIdMapBy(SObjectField field) {
-        Map<Id, SObject> result = inner.toIdMapBy(field);
+        Map<Id, SObject> result = delegate.toIdMapBy(field);
         rflib_SOQLAuditor.audit(objectName, result?.values());
         return result;
     }
 
     public Map<Id, SObject> toIdMapBy(String relationshipName, SObjectField targetKeyField) {
-        Map<Id, SObject> result = inner.toIdMapBy(relationshipName, targetKeyField);
+        Map<Id, SObject> result = delegate.toIdMapBy(relationshipName, targetKeyField);
         rflib_SOQLAuditor.audit(objectName, result?.values());
         return result;
     }
 
     public Map<Id, List<SObject>> toAggregatedIdMapBy(SObjectField keyField) {
-        Map<Id, List<SObject>> result = inner.toAggregatedIdMapBy(keyField);
+        Map<Id, List<SObject>> result = delegate.toAggregatedIdMapBy(keyField);
         rflib_SOQLAuditor.audit(objectName, flatten(result?.values()));
         return result;
     }
 
     public Map<Id, List<SObject>> toAggregatedIdMapBy(String relationshipName, SObjectField targetKeyField) {
-        Map<Id, List<SObject>> result = inner.toAggregatedIdMapBy(relationshipName, targetKeyField);
+        Map<Id, List<SObject>> result = delegate.toAggregatedIdMapBy(relationshipName, targetKeyField);
         rflib_SOQLAuditor.audit(objectName, flatten(result?.values()));
         return result;
     }
 
     public Map<String, SObject> toMap(SObjectField keyField) {
-        Map<String, SObject> result = inner.toMap(keyField);
+        Map<String, SObject> result = delegate.toMap(keyField);
         rflib_SOQLAuditor.audit(objectName, result?.values());
         return result;
     }
 
     public Map<String, SObject> toMap(String relationshipName, SObjectField targetKeyField) {
-        Map<String, SObject> result = inner.toMap(relationshipName, targetKeyField);
+        Map<String, SObject> result = delegate.toMap(relationshipName, targetKeyField);
         rflib_SOQLAuditor.audit(objectName, result?.values());
         return result;
     }
 
     public Map<String, String> toMap(SObjectField keyField, SObjectField valueField) {
-        return inner.toMap(keyField, valueField);
+        return delegate.toMap(keyField, valueField);
     }
 
     public Map<String, String> toMap(SObjectField keyField, String relationshipName, SObjectField targetKeyField) {
-        return inner.toMap(keyField, relationshipName, targetKeyField);
+        return delegate.toMap(keyField, relationshipName, targetKeyField);
     }
 
     public Map<String, List<SObject>> toAggregatedMap(SObjectField keyField) {
-        Map<String, List<SObject>> result = inner.toAggregatedMap(keyField);
+        Map<String, List<SObject>> result = delegate.toAggregatedMap(keyField);
         rflib_SOQLAuditor.audit(objectName, flatten(result?.values()));
         return result;
     }
 
     public Map<String, List<SObject>> toAggregatedMap(String relationshipName, SObjectField targetKeyField) {
-        Map<String, List<SObject>> result = inner.toAggregatedMap(relationshipName, targetKeyField);
+        Map<String, List<SObject>> result = delegate.toAggregatedMap(relationshipName, targetKeyField);
         rflib_SOQLAuditor.audit(objectName, flatten(result?.values()));
         return result;
     }
 
     public Map<String, List<String>> toAggregatedMap(SObjectField keyField, SObjectField valueField) {
-        return inner.toAggregatedMap(keyField, valueField);
+        return delegate.toAggregatedMap(keyField, valueField);
     }
 
     public Map<String, List<String>> toAggregatedMap(SObjectField keyField, String relationshipName, SObjectField targetKeyField) {
-        return inner.toAggregatedMap(keyField, relationshipName, targetKeyField);
+        return delegate.toAggregatedMap(keyField, relationshipName, targetKeyField);
     }
 
     public Map<String, Object> binding() {
-        return inner.binding();
+        return delegate.binding();
     }
 }

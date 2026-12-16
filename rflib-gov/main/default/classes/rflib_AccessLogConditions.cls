@@ -136,20 +136,20 @@ public inherited sharing class rflib_AccessLogConditions {
      * @return             The same query.
      */
     public rflib_SOQL.Queryable apply(rflib_SOQL.Queryable query, String lookupField, SObject mainRecord) {
-        rflib_SOQL.FilterGroup outer = rflib_SOQL.FilterGroup.add(rflib_SOQL.Filter.with(lookupField).equal(mainRecord.Id));
+        rflib_SOQL.FilterGroup outerGroup = rflib_SOQL.FilterGroup.add(rflib_SOQL.Filter.with(lookupField).equal(mainRecord.Id));
 
         if (!conditions.isEmpty()) {
-            rflib_SOQL.FilterGroup inner = rflib_SOQL.FilterGroup;
+            rflib_SOQL.FilterGroup innerGroup = rflib_SOQL.FilterGroup;
             for (Condition c : conditions) {
-                inner.add(c.toFilter(mainRecord));
+                innerGroup.add(c.toFilter(mainRecord));
             }
             if (String.isNotBlank(logic)) {
-                inner.conditionLogic(logic);
+                innerGroup.conditionLogic(logic);
             }
-            outer.add(inner);
+            outerGroup.add(innerGroup);
         }
 
-        query.whereAre(outer);
+        query.whereAre(outerGroup);
         for (SortSpec o : orderBys) {
             query.orderBy(o.field, o.direction);
         }
@@ -164,10 +164,10 @@ public inherited sharing class rflib_AccessLogConditions {
         Map<Integer, Condition> byId = new Map<Integer, Condition>();
         for (Object raw : rawConditions) {
             Condition c = new Condition((Map<String, Object>) raw, childFields, mainFields);
-            if (byId.containsKey(c.id)) {
-                throw new ConfigException('Condition ' + c.id + ' is defined more than once');
+            if (byId.containsKey(c.conditionNumber)) {
+                throw new ConfigException('Condition ' + c.conditionNumber + ' is defined more than once');
             }
-            byId.put(c.id, c);
+            byId.put(c.conditionNumber, c);
         }
 
         // Numbered like list view filters: 1 to n, so that the logic string refers to positions.
@@ -248,7 +248,7 @@ public inherited sharing class rflib_AccessLogConditions {
     }
 
     private class Condition {
-        public final Integer id;
+        public final Integer conditionNumber;
         public String recordField { get; private set; }
         private final DescribeFieldResult field;
         private final String operator;
@@ -259,7 +259,7 @@ public inherited sharing class rflib_AccessLogConditions {
             if (!(raw.get('id') instanceof Integer)) {
                 throw new ConfigException('Each condition needs a whole number id: ' + JSON.serialize(raw));
             }
-            this.id = (Integer) raw.get('id');
+            this.conditionNumber = (Integer) raw.get('id');
 
             this.field = describe(childFields, (String) raw.get('field'));
             if (!field.isFilterable()) {
@@ -268,7 +268,7 @@ public inherited sharing class rflib_AccessLogConditions {
 
             this.operator = String.isBlank((String) raw.get('operator')) ? '' : ((String) raw.get('operator')).toLowerCase();
             if (!OPERATORS.contains(operator)) {
-                throw new ConfigException('Condition ' + id + ' has an unknown operator: ' + raw.get('operator'));
+                throw new ConfigException('Condition ' + conditionNumber + ' has an unknown operator: ' + raw.get('operator'));
             }
             if (TEXT_OPERATORS.contains(operator) && !TEXT_TYPES.contains(field.getType())) {
                 throw new ConfigException('Operator ' + raw.get('operator') + ' does not suit field ' + field.getName());
@@ -282,12 +282,12 @@ public inherited sharing class rflib_AccessLogConditions {
                 return;
             }
             if (rawValue == null) {
-                throw new ConfigException('Condition ' + id + ' needs a value');
+                throw new ConfigException('Condition ' + conditionNumber + ' needs a value');
             }
 
             if (LIST_OPERATORS.contains(operator)) {
                 if (!(rawValue instanceof List<Object>)) {
-                    throw new ConfigException('Condition ' + id + ' needs a list of values');
+                    throw new ConfigException('Condition ' + conditionNumber + ' needs a list of values');
                 }
                 // Typed after the field, because a List<Object> cannot be bound to non-text columns.
                 Schema.SoapType soapType = field.getSoapType();
@@ -307,13 +307,13 @@ public inherited sharing class rflib_AccessLogConditions {
                 } else if (ref != null && ref.startsWith(RECORD_PREFIX)) {
                     this.recordField = describe(mainFields, ref.removeStart(RECORD_PREFIX)).getName();
                 } else {
-                    throw new ConfigException('Condition ' + id + ' has an unknown reference: ' + ref);
+                    throw new ConfigException('Condition ' + conditionNumber + ' has an unknown reference: ' + ref);
                 }
                 return;
             }
 
             if (rawValue instanceof List<Object>) {
-                throw new ConfigException('Condition ' + id + ' needs a single value');
+                throw new ConfigException('Condition ' + conditionNumber + ' needs a single value');
             }
             this.value = coerce(rawValue);
         }
