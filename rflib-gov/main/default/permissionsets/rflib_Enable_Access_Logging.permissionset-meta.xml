@@ -12,7 +12,7 @@
         <enabled>true</enabled>
         <name>rflib_Access_Log_Related__mdt</name>
     </customMetadataTypeAccesses>
-    <description>Assign this permission set to all users who open record pages with the RFLIB Access Log Container component, so that their record views are logged. They also need RFLIB - Enable Client Logging. The access events are written in system mode, so no access to the rflib_Access_Event__b Big Object is needed.</description>
+    <description>For all users who open record pages with the RFLIB Access Log Container, so that their record views are logged. They also need RFLIB - Enable Client Logging. Events are written in system mode, so no access to the Big Object is needed.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>RFLIB - Enable Access Logging</label>
 </PermissionSet>

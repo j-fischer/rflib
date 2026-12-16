@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <fieldManageability>SubscriberControlled</fieldManageability>
     <label>Event Name</label>
-    <length>50</length>
+    <length>40</length>
     <required>false</required>
     <unique>false</unique>
     <type>Text</type>

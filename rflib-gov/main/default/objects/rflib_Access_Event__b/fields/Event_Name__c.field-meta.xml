@@ -5,7 +5,7 @@
     <externalId>false</externalId>
     <inlineHelpText>rflib-access-view for a record page view (or the event name configured for the page), rflib-access-query for an audited query.</inlineHelpText>
     <label>Event Name</label>
-    <length>50</length>
+    <length>40</length>
     <required>true</required>
     <type>Text</type>
 </CustomField>
