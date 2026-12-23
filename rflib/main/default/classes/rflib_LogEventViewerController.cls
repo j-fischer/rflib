@@ -40,11 +40,15 @@ public with sharing class rflib_LogEventViewerController {
             LOGGER.debug('getApexLogsForRequestId() invoked for request ID: ' + requestId);
 
             List<ApexLogInfo> result = new List<ApexLogInfo>();
+            if (String.isBlank(requestId)) {
+                return result;
+            }
+
             Integer index = 1;
 
             String query = 'SELECT Id, Status, Operation, DurationMilliseconds, StartTime, LastModifiedDate, LogLength, LogUserId, Request, Application ' +
                           'FROM ApexLog ' +
-                          'WHERE RequestIdentifier = \'' + requestId + '\' ' +
+                          'WHERE RequestIdentifier = \'' + String.escapeSingleQuotes(requestId) + '\' ' +
                           'ORDER BY StartTime ASC';
 
             List<ApexLog> logs = (List<ApexLog>) QUERY_EXECUTOR.query(query);
